@@ -20,7 +20,7 @@ identity allows the modified app and upstream JMComic3 to be installed together.
 
 ## Current release
 
-**v1.8.183+312** · Android ARM64 · API 24+
+**v1.8.184+313** · Android ARM64 · API 24+
 
 - [Latest GitHub Release](https://github.com/khxw/JMcomic3-flutter/releases/latest)
 - [Changelog](CHANGELOG.md)
@@ -30,7 +30,7 @@ identity allows the modified app and upstream JMComic3 to be installed together.
 
 | File | Purpose |
 | --- | --- |
-| `JMComic3-Mod-v1.8.183-arm64-v8a-release.apk` | Android ARM64 devices |
+| `JMComic3-Mod-v1.8.184-arm64-v8a-release.apk` | Android ARM64 devices |
 | `SHA256SUMS.txt` | APK integrity verification |
 
 This fork currently publishes only an **Android ARM64 APK**. ARM32, Windows,
@@ -81,8 +81,8 @@ Back up bookshelf, history, and download settings before upgrading.
   dynamic route refresh, caching, and automatic switching on invalid responses.
 - API and image route tests now distinguish DNS failures, connection timeouts,
   TLS errors, and HTTP status codes instead of showing a generic failure.
-- Redesigned the About page with grouped responsive cards and enlarged the full
-  app icon in the open-source licenses header.
+- Redesigned the About page with grouped responsive cards, centered branding on
+  narrow screens, and a larger app icon in the open-source licenses header.
 - Profile details refresh automatically only once at startup. Pull-to-refresh is
   available afterward with a 30-second cooldown.
 - The local bookshelf supports pull-to-refresh and sends update checks through
@@ -122,13 +122,13 @@ Back up bookshelf, history, and download settings before upgrading.
 PowerShell verification:
 
 ```powershell
-Get-FileHash .\JMComic3-Mod-v1.8.183-arm64-v8a-release.apk -Algorithm SHA256
+Get-FileHash .\JMComic3-Mod-v1.8.184-arm64-v8a-release.apk -Algorithm SHA256
 ```
 
 Current APK SHA-256:
 
 ```text
-E53AD3AD8A2AD7F2132A4107DF80AD84E9C61A88D74F268FEC8AF84E3CD4B887
+3AFF0E9D0965166A786163EAAA4FCD3B8FD6BC56B37564EA1D0D28908983D942
 ```
 
 ## Build

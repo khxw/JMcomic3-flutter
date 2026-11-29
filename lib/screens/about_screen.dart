@@ -229,70 +229,81 @@ class _AboutHeader extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     const icon = AppIcon(size: 70, borderRadius: 19);
-    final details = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'JMComic3 Mod',
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w800,
-            letterSpacing: -.2,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          context.l10n.tr(
-            'Flutter + Rust 漫画阅读与管理客户端',
-            en: 'Flutter + Rust comic reader and manager',
-          ),
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: scheme.onSurfaceVariant,
-          ),
-        ),
-        const SizedBox(height: 10),
-        Wrap(
-          spacing: 8,
-          runSpacing: 7,
-          children: [
-            VersionBadged(
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(
-                  color: scheme.surface.withValues(alpha: .66),
-                  borderRadius: BorderRadius.circular(99),
-                ),
-                child: Text(
-                  version,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: scheme.primary,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ),
-            Container(
-              key: const ValueKey('about-fork-badge'),
-              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-              decoration: BoxDecoration(
-                color: scheme.surface.withValues(alpha: .46),
-                borderRadius: BorderRadius.circular(99),
-              ),
-              child: Text(
-                context.l10n.tr('非官方修改版', en: 'Unofficial mod'),
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
     return LayoutBuilder(
       builder: (context, constraints) {
         final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
         final stacked = constraints.maxWidth < 430 || textScale >= 1.45;
+        final details = Column(
+          crossAxisAlignment:
+              stacked ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+          children: [
+            Text(
+              'JMComic3 Mod',
+              key: const ValueKey('about-app-title'),
+              textAlign: stacked ? TextAlign.center : TextAlign.start,
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w800,
+                letterSpacing: -.2,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              context.l10n.tr(
+                'Flutter + Rust 漫画阅读与管理客户端',
+                en: 'Flutter + Rust comic reader and manager',
+              ),
+              key: const ValueKey('about-app-subtitle'),
+              textAlign: stacked ? TextAlign.center : TextAlign.start,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              key: const ValueKey('about-app-badges'),
+              alignment: stacked ? WrapAlignment.center : WrapAlignment.start,
+              spacing: 8,
+              runSpacing: 7,
+              children: [
+                VersionBadged(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: scheme.surface.withValues(alpha: .66),
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                    child: Text(
+                      version,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: scheme.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+                Container(
+                  key: const ValueKey('about-fork-badge'),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: scheme.surface.withValues(alpha: .46),
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                  child: Text(
+                    context.l10n.tr('非官方修改版', en: 'Unofficial mod'),
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        );
         final content = stacked
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.center,

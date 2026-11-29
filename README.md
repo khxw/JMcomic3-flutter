@@ -10,7 +10,7 @@ JMComic3 并存安装。
 
 ## 当前版本
 
-**v1.8.183+312** · Android ARM64 · API 24+
+**v1.8.184+313** · Android ARM64 · API 24+
 
 - 最新发布：[GitHub Releases](https://github.com/khxw/JMcomic3-flutter/releases/latest)
 - 完整更新记录：[CHANGELOG.md](https://github.com/khxw/JMcomic3-flutter/blob/main/CHANGELOG.md)
@@ -20,7 +20,7 @@ JMComic3 并存安装。
 
 | 文件 | 用途 |
 | --- | --- |
-| `JMComic3-Mod-v1.8.183-arm64-v8a-release.apk` | 适用于支持 ARM64 的 Android 设备 |
+| `JMComic3-Mod-v1.8.184-arm64-v8a-release.apk` | 适用于支持 ARM64 的 Android 设备 |
 | `SHA256SUMS.txt` | 校验 APK 文件完整性 |
 
 当前 Fork 只发布 **Android ARM64 APK**。本仓库没有为这个修改版提供 ARM32、
@@ -58,7 +58,7 @@ Windows 或 AAB 安装包。
 - 登录接口返回 404、HTML 或网络错误时自动切换 API 线路，全部线路不可用时只显示简短提示。
 - API 与图片线路补充内置后备线路，动态线路列表支持并行拉取、缓存和异常切换。
 - API 与图片线路测速会区分 DNS 失败、连接超时、TLS 错误和 HTTP 状态码，不再只显示笼统的“失败”。
-- 重做关于页分区卡片布局，优化窄屏、大字体和宽屏显示；放大开源许可页的完整应用图标。
+- 重做关于页分区卡片布局，窄屏时应用信息居中、宽屏时保持左右布局，并放大开源许可页的完整应用图标。
 - 个人中心账号资料仅在启动时自动刷新一次，之后支持下拉刷新并限制为每 30 秒最多一次。
 - 本地书架支持下拉刷新；更新检查通过 Rust 批量 API 提交，由后端最多并行查询 8 本漫画，每批最多 64 本。
 - 进入书架后立即显示本地内容；刷新期间保留当前漫画列表，避免闪烁。
@@ -88,13 +88,13 @@ Windows 或 AAB 安装包。
 Windows PowerShell 校验示例：
 
 ```powershell
-Get-FileHash .\JMComic3-Mod-v1.8.183-arm64-v8a-release.apk -Algorithm SHA256
+Get-FileHash .\JMComic3-Mod-v1.8.184-arm64-v8a-release.apk -Algorithm SHA256
 ```
 
 当前 APK SHA-256：
 
 ```text
-E53AD3AD8A2AD7F2132A4107DF80AD84E9C61A88D74F268FEC8AF84E3CD4B887
+3AFF0E9D0965166A786163EAAA4FCD3B8FD6BC56B37564EA1D0D28908983D942
 ```
 
 ## 构建

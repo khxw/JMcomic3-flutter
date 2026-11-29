@@ -114,6 +114,20 @@ void main() {
     expect(find.byKey(const ValueKey('about-app-info')), findsOneWidget);
     expect(find.text('Unofficial mod'), findsOneWidget);
     expect(find.text('Unofficial modified fork'), findsOneWidget);
+    final headerCenter =
+        tester.getCenter(find.byKey(const ValueKey('about-app-info'))).dx;
+    expect(
+      tester.getCenter(find.byKey(const ValueKey('about-app-title'))).dx,
+      closeTo(headerCenter, 1),
+    );
+    expect(
+      tester.getCenter(find.byKey(const ValueKey('about-app-subtitle'))).dx,
+      closeTo(headerCenter, 1),
+    );
+    expect(
+      tester.getCenter(find.byKey(const ValueKey('about-app-badges'))).dx,
+      closeTo(headerCenter, 1),
+    );
     expect(
       tester.getSize(find.byKey(const ValueKey('about-app-info'))).width,
       lessThanOrEqualTo(288),
