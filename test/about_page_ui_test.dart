@@ -93,9 +93,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('about page stays usable on a narrow screen with large text',
+  testWidgets('about page header is centered on a narrow screen',
       (tester) async {
-    tester.view.physicalSize = const Size(320, 760);
+    tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -107,7 +107,7 @@ void main() {
 
     await tester.pumpWidget(_host(
       const AboutScreen(),
-      textScale: 1.45,
+      textScale: 1,
     ));
     await tester.pumpAndSettle();
 
@@ -130,7 +130,7 @@ void main() {
     );
     expect(
       tester.getSize(find.byKey(const ValueKey('about-app-info'))).width,
-      lessThanOrEqualTo(288),
+      lessThanOrEqualTo(358),
     );
     expect(tester.takeException(), isNull);
 

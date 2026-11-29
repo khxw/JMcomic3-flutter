@@ -367,9 +367,12 @@ class _AboutHeader extends StatelessWidget {
                   ),
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.all(19),
-                child: content,
+              SizedBox(
+                width: double.infinity,
+                child: Padding(
+                  padding: const EdgeInsets.all(19),
+                  child: content,
+                ),
               ),
             ],
           ),
