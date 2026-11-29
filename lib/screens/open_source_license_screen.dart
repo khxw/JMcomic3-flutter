@@ -8,6 +8,7 @@ import 'package:jmcomic3/configs/versions.dart';
 import 'package:jmcomic3/l10n/app_localizations.dart';
 
 import 'components/app_back_button.dart';
+import 'components/app_icon.dart';
 
 const _featuredPackages = <String>[
   'Tencent ncnn',
@@ -298,15 +299,10 @@ class _LicenseHeader extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                width: 52,
-                height: 52,
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: scheme.surface.withValues(alpha: .82),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Image.asset('lib/assets/app_icon_foreground.png'),
+              const AppIcon(
+                key: ValueKey('open-source-app-icon'),
+                size: 56,
+                borderRadius: 17,
               ),
               const SizedBox(width: 14),
               Expanded(

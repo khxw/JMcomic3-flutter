@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:jmcomic3/basic/methods.dart';
 import 'package:jmcomic3/configs/categories_sort.dart';
 import 'package:jmcomic3/l10n/app_localizations.dart';
@@ -12,6 +13,7 @@ import 'package:jmcomic3/screens/components/comic_floating_search_bar.dart'
     show blockStore;
 import 'package:jmcomic3/screens/components/compose_ui.dart';
 import 'package:jmcomic3/screens/components/content_builder.dart';
+import 'package:jmcomic3/screens/components/home_rail_request_scheduler.dart';
 import 'package:jmcomic3/screens/components/images.dart';
 import 'package:jmcomic3/screens/week_screen.dart';
 
@@ -153,7 +155,7 @@ class _BrowserScreenState extends State<BrowserScreen>
   }
 }
 
-class _HomeFeed extends StatelessWidget {
+class _HomeFeed extends StatefulWidget {
   final List<Categories> categories;
   final Future<void> Function() onRefresh;
   final VoidCallback onSearchRequested;
@@ -166,34 +168,60 @@ class _HomeFeed extends StatelessWidget {
   });
 
   @override
+  State<_HomeFeed> createState() => _HomeFeedState();
+}
+
+class _HomeFeedState extends State<_HomeFeed> {
+  late final HomeRailRequestScheduler _scheduler =
+      HomeRailRequestScheduler(loader: (slug, {forceRefresh = false}) {
+    return methods.comics(
+      slug,
+      sortByNew,
+      1,
+      forceRefresh: forceRefresh,
+    );
+  });
+
+  @override
   Widget build(BuildContext context) {
     return RefreshIndicator(
-      onRefresh: onRefresh,
-      child: ListView(
+      onRefresh: widget.onRefresh,
+      child: ListView.builder(
         key: const ValueKey('home-feed'),
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.only(bottom: 126),
-        children: [
-          ComposeReveal(
-            child: _HomeTopBar(onSearchRequested: onSearchRequested),
-          ),
-          ComposeReveal(
-            delay: const Duration(milliseconds: 30),
-            child: _HeroCarouselSection(
-              key: ValueKey('home-hero:${categories.first.slug}'),
-              category: categories.first,
+        scrollCacheExtent: const ScrollCacheExtent.pixels(120),
+        itemCount: widget.categories.length + 1,
+        itemBuilder: (context, index) {
+          if (index == 0) {
+            return ComposeReveal(
+              child: _HomeTopBar(
+                onSearchRequested: widget.onSearchRequested,
+              ),
+            );
+          }
+          if (index == 1) {
+            final category = widget.categories.first;
+            return ComposeReveal(
+              delay: const Duration(milliseconds: 30),
+              child: _HeroCarouselSection(
+                key: ValueKey('home-hero:${category.slug}'),
+                category: category,
+                loadComics: _scheduler.load,
+              ),
+            );
+          }
+          final category = widget.categories[index - 1];
+          return _HomeComicSection(
+            key: ValueKey('home-section:${category.slug}'),
+            category: category,
+            title: category.name.trim().isEmpty ? category.slug : category.name,
+            revealDelay: Duration(
+              milliseconds: 30 * math.min(index - 1, 4),
             ),
-          ),
-          for (var index = 0; index < categories.length; index++)
-            _HomeComicSection(
-              key: ValueKey('home-section:${categories[index].slug}'),
-              category: categories[index],
-              title: categories[index].name.trim().isEmpty
-                  ? categories[index].slug
-                  : categories[index].name,
-              revealDelay: Duration(milliseconds: 30 * math.min(index, 4)),
-            ),
-        ],
+            loadComics: _scheduler.load,
+          );
+        },
       ),
     );
   }
@@ -291,8 +319,13 @@ class _CompactSearchEntry extends StatelessWidget {
 
 class _HeroCarouselSection extends StatefulWidget {
   final Categories category;
+  final HomeComicsLoader loadComics;
 
-  const _HeroCarouselSection({required this.category, super.key});
+  const _HeroCarouselSection({
+    required this.category,
+    required this.loadComics,
+    super.key,
+  });
 
   @override
   State<_HeroCarouselSection> createState() => _HeroCarouselSectionState();
@@ -302,7 +335,7 @@ class _HeroCarouselSectionState extends State<_HeroCarouselSection> {
   late final Future<ComicsResponse> _future = _load();
 
   Future<ComicsResponse> _load() {
-    return methods.comics(widget.category.slug, sortByNew, 1);
+    return widget.loadComics(widget.category.slug);
   }
 
   @override
@@ -584,11 +617,13 @@ class _HomeComicSection extends StatefulWidget {
   final Categories category;
   final String title;
   final Duration revealDelay;
+  final HomeComicsLoader loadComics;
 
   const _HomeComicSection({
     required this.category,
     required this.title,
     required this.revealDelay,
+    required this.loadComics,
     super.key,
   });
 
@@ -600,12 +635,15 @@ class _HomeComicSectionState extends State<_HomeComicSection> {
   late Future<ComicsResponse> _future = _load();
 
   Future<ComicsResponse> _load() {
-    return methods.comics(widget.category.slug, sortByNew, 1);
+    return widget.loadComics(widget.category.slug);
   }
 
   void _reload() {
     setState(() {
-      _future = _load();
+      _future = widget.loadComics(
+        widget.category.slug,
+        forceRefresh: true,
+      );
     });
   }
 

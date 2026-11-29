@@ -54,6 +54,13 @@ void main() {
       find.byKey(const ValueKey('open-source-license-page')),
       findsOneWidget,
     );
+    final appIcon = find.byKey(const ValueKey('open-source-app-icon'));
+    expect(appIcon, findsOneWidget);
+    expect(tester.getSize(appIcon), const Size(56, 56));
+    expect(
+      find.descendant(of: appIcon, matching: find.byType(Image)),
+      findsNWidgets(2),
+    );
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(find.text('Core components'), findsOneWidget);
     expect(
