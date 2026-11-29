@@ -81,8 +81,12 @@ Back up bookshelf, history, and download settings before upgrading.
   dynamic route refresh, caching, and automatic switching on invalid responses.
 - API and image route tests now distinguish DNS failures, connection timeouts,
   TLS errors, and HTTP status codes instead of showing a generic failure.
-- Redesigned the About page with grouped responsive cards, centered branding on
-  narrow screens, and a larger app icon in the open-source licenses header.
+- Home category rails now load at most two requests concurrently, reducing
+  connection contention during startup and fast scrolling.
+- Redesigned the About page so project links, app information, and the
+  unofficial-fork notice use separate grouped cards.
+- Enlarged the complete app icon in the open-source licenses header so its
+  central letters remain legible.
 - Profile details refresh automatically only once at startup. Pull-to-refresh is
   available afterward with a 30-second cooldown.
 - The local bookshelf supports pull-to-refresh and sends update checks through
