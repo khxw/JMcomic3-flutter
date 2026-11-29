@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:jmcomic3/basic/host_probe.dart';
 import 'package:jmcomic3/l10n/app_localizations.dart';
 
 class HostPingResult {
@@ -14,6 +15,44 @@ class HostPingResult {
     required this.bestMilliseconds,
     required this.samples,
   });
+}
+
+class HostPingFailure {
+  final String stage;
+  final int? httpStatus;
+  final int elapsedMilliseconds;
+  final String message;
+
+  const HostPingFailure({
+    required this.stage,
+    required this.elapsedMilliseconds,
+    this.httpStatus,
+    this.message = '',
+  });
+
+  factory HostPingFailure.fromProbe(HostProbeResponse probe) {
+    return HostPingFailure(
+      stage: probe.stage,
+      elapsedMilliseconds: probe.milliseconds,
+      httpStatus: probe.httpStatus,
+      message: probe.message,
+    );
+  }
+}
+
+class HostPingMeasurement {
+  final HostPingResult? result;
+  final HostPingFailure? failure;
+
+  const HostPingMeasurement._({this.result, this.failure});
+
+  factory HostPingMeasurement.success(HostPingResult result) {
+    return HostPingMeasurement._(result: result);
+  }
+
+  factory HostPingMeasurement.failed(HostPingFailure failure) {
+    return HostPingMeasurement._(failure: failure);
+  }
 }
 
 class HostLatencyProbe {
@@ -148,6 +187,40 @@ Future<HostPingResult> measureHostPing(
   );
 }
 
+Future<HostPingMeasurement> measureHostPingDetailed(
+  Future<HostProbeResponse> Function() request,
+) async {
+  HostProbeResponse cold;
+  try {
+    cold = await request();
+  } catch (error) {
+    return HostPingMeasurement.failed(HostPingFailure(
+      stage: 'unknown',
+      elapsedMilliseconds: 0,
+      message: '$error',
+    ));
+  }
+  if (!cold.ok) {
+    return HostPingMeasurement.failed(HostPingFailure.fromProbe(cold));
+  }
+  var best = cold.milliseconds;
+  var samples = 1;
+  try {
+    final warm = await request();
+    if (warm.ok && warm.milliseconds > 0) {
+      best = math.min(best, warm.milliseconds);
+      samples++;
+    }
+  } catch (_) {
+    // Keep the successful cold sample when the warm-up retry fails.
+  }
+  return HostPingMeasurement.success(HostPingResult(
+    coldMilliseconds: cold.milliseconds,
+    bestMilliseconds: best,
+    samples: samples,
+  ));
+}
+
 String formatPingDuration(int milliseconds) {
   if (milliseconds < 1000) {
     return '$milliseconds ms';
@@ -158,16 +231,18 @@ String formatPingDuration(int milliseconds) {
 
 class NetworkPingStatus extends StatelessWidget {
   final HostPingResult? result;
+  final HostPingFailure? failure;
   final bool loading;
   final bool failed;
 
   const NetworkPingStatus.loading({Key? key})
       : result = null,
+        failure = null,
         loading = true,
         failed = false,
         super(key: key);
 
-  const NetworkPingStatus.failed({Key? key})
+  const NetworkPingStatus.failed({Key? key, this.failure})
       : result = null,
         loading = false,
         failed = true,
@@ -175,6 +250,7 @@ class NetworkPingStatus extends StatelessWidget {
 
   const NetworkPingStatus.result(this.result, {Key? key})
       : loading = false,
+        failure = null,
         failed = false,
         super(key: key);
 
@@ -195,9 +271,10 @@ class NetworkPingStatus extends StatelessWidget {
       );
     }
     if (failed || result == null) {
+      final label = _failureLabel(context);
       return _status(
         context,
-        context.l10n.tr('失败', en: 'Failed'),
+        label,
         Colors.red,
       );
     }
@@ -225,12 +302,43 @@ class NetworkPingStatus extends StatelessWidget {
     );
   }
 
+  String _failureLabel(BuildContext context) {
+    final probe = failure;
+    if (probe == null) {
+      return context.l10n.tr('失败', en: 'Failed');
+    }
+    switch (probe.stage) {
+      case 'dns':
+        return context.l10n.tr('DNS 失败', en: 'DNS failed');
+      case 'timeout':
+        return context.l10n.tr('连接超时', en: 'Timed out');
+      case 'tls':
+        return context.l10n.tr('TLS 错误', en: 'TLS error');
+      case 'http':
+        if (probe.httpStatus != null) {
+          return 'HTTP ${probe.httpStatus}';
+        }
+        return context.l10n.tr('HTTP 错误', en: 'HTTP error');
+      case 'connect':
+        return context.l10n.tr('连接失败', en: 'Connection failed');
+      case 'response':
+        return context.l10n.tr('响应异常', en: 'Invalid response');
+      case 'invalid_host':
+        return context.l10n.tr('地址无效', en: 'Invalid address');
+      case 'network':
+        return context.l10n.tr('网络错误', en: 'Network error');
+      default:
+        return context.l10n.tr('失败', en: 'Failed');
+    }
+  }
+
   Widget _status(BuildContext context, String label, Color color) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Text('•', style: TextStyle(color: color)),
-        Text(' $label'),
+        const SizedBox(width: 4),
+        Text(label),
       ],
     );
   }

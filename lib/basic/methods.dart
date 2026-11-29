@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:jmcomic3/basic/log.dart';
 
 import 'async_semaphore.dart';
+import 'host_probe.dart';
 import 'method_response_decoder.dart';
 import 'entities.dart';
 import 'page_image_batch.dart';
@@ -2032,6 +2033,47 @@ class Methods {
         "timeout_ms": timeout.inMilliseconds,
       },
     );
+  }
+
+  Future<HostProbeResponse> probeApiHost(
+    String idx, {
+    Duration timeout = const Duration(seconds: 2),
+  }) {
+    return _invokeProbeResult(
+      "probe_server",
+      {
+        "host": idx,
+        "timeout_ms": timeout.inMilliseconds,
+      },
+    );
+  }
+
+  Future<HostProbeResponse> probeCdnHost(
+    String idx, {
+    Duration timeout = const Duration(seconds: 2),
+  }) {
+    return _invokeProbeResult(
+      "probe_cdn",
+      {
+        "host": idx,
+        "timeout_ms": timeout.inMilliseconds,
+      },
+    );
+  }
+
+  Future<HostProbeResponse> _invokeProbeResult(
+    String method,
+    Map<String, dynamic> params,
+  ) async {
+    final response = _decodeInvokeResponse(await _invokeRaw(method, params));
+    if (response.errorMessage.isNotEmpty) {
+      throw StateError(response.errorMessage);
+    }
+    final decoded = jsonDecode(_stripJsonBom(response.responseData));
+    if (decoded is! Map) {
+      throw StateError('Invalid structured probe response');
+    }
+    return HostProbeResponse.fromJson(Map<String, dynamic>.from(decoded));
   }
 
   Future<int> _invokeProbeInt(

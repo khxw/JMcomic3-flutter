@@ -7,6 +7,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use image::codecs::jpeg::JpegEncoder;
 use reqwest::cookie::{CookieStore, Jar};
 use reqwest::{Client, Method, RequestBuilder, StatusCode};
+use serde::Serialize;
 use serde_json::{json, Value};
 use tokio::task::JoinSet;
 
@@ -25,6 +26,103 @@ const IMAGE_SEARCH_RESULT_LIMIT: usize = 20;
 const IMAGE_SEARCH_MIN_SIMILARITY: f64 = 20.0;
 const TITLE_SEARCH_QUERY_LIMIT: usize = 6;
 const TITLE_SEARCH_RESULT_LIMIT: usize = 80;
+
+#[derive(Debug, Clone, Serialize)]
+pub struct HostProbeReport {
+    pub ok: bool,
+    pub milliseconds: u64,
+    pub stage: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub http_status: Option<u16>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub message: Option<String>,
+}
+
+impl HostProbeReport {
+    fn success(started: std::time::Instant, http_status: u16) -> Self {
+        Self {
+            ok: true,
+            milliseconds: elapsed_millis(started),
+            stage: "complete",
+            http_status: Some(http_status),
+            message: None,
+        }
+    }
+
+    fn failure(
+        stage: &'static str,
+        started: std::time::Instant,
+        http_status: Option<u16>,
+        message: impl Into<String>,
+    ) -> Self {
+        Self {
+            ok: false,
+            milliseconds: elapsed_millis(started),
+            stage,
+            http_status,
+            message: Some(message.into()),
+        }
+    }
+
+    fn into_result(self) -> BackendResult<u64> {
+        if self.ok {
+            return Ok(self.milliseconds);
+        }
+        if self.stage == "http" {
+            if let Some(status) = self.http_status {
+                return Err(BackendError::HttpStatus {
+                    status,
+                    body: String::new(),
+                });
+            }
+        }
+        Err(BackendError::InvalidResponse(self.message.unwrap_or_else(
+            || format!("probe failed at {}", self.stage),
+        )))
+    }
+}
+
+fn elapsed_millis(started: std::time::Instant) -> u64 {
+    started.elapsed().as_millis().max(1) as u64
+}
+
+fn probe_error_stage(error: &reqwest::Error) -> &'static str {
+    if error.is_timeout() {
+        return "timeout";
+    }
+    let mut text = error.to_string().to_ascii_lowercase();
+    let mut source = std::error::Error::source(error);
+    while let Some(cause) = source {
+        text.push(' ');
+        text.push_str(&cause.to_string().to_ascii_lowercase());
+        source = std::error::Error::source(cause);
+    }
+    probe_error_stage_from_text(&text, error.is_builder(), error.is_connect())
+}
+
+fn probe_error_stage_from_text(text: &str, is_builder: bool, is_connect: bool) -> &'static str {
+    if text.contains("tls")
+        || text.contains("ssl")
+        || text.contains("certificate")
+        || text.contains("handshake")
+    {
+        return "tls";
+    }
+    if text.contains("dns")
+        || text.contains("resolve")
+        || text.contains("lookup address")
+        || text.contains("name or service not known")
+    {
+        return "dns";
+    }
+    if is_builder {
+        return "invalid_host";
+    }
+    if is_connect {
+        return "connect";
+    }
+    "network"
+}
 
 fn favorite_folder_form(
     action: &str,
@@ -703,33 +801,57 @@ impl JmClient {
         Ok(started.elapsed().as_millis().max(1) as u64)
     }
 
-    pub async fn measure_image_host(&self, host: &str, timeout: Duration) -> BackendResult<u64> {
-        tokio::time::timeout(timeout, self.measure_image_host_inner(host))
-            .await
-            .map_err(|_| BackendError::InvalidResponse("CDN probe timed out".into()))?
+    pub async fn probe_image_host(&self, host: &str, timeout: Duration) -> HostProbeReport {
+        let started = std::time::Instant::now();
+        match tokio::time::timeout(timeout, self.probe_image_host_inner(host, started)).await {
+            Ok(report) => report,
+            Err(_) => HostProbeReport::failure("timeout", started, None, "CDN probe timed out"),
+        }
     }
 
-    async fn measure_image_host_inner(&self, host: &str) -> BackendResult<u64> {
-        let config = JmClientConfig {
+    async fn probe_image_host_inner(
+        &self,
+        host: &str,
+        started: std::time::Instant,
+    ) -> HostProbeReport {
+        let config = match (JmClientConfig {
             api_host: host.to_string(),
             ..JmClientConfig::default()
-        }
-        .validated()?;
+        })
+        .validated()
+        {
+            Ok(config) => config,
+            Err(error) => {
+                return HostProbeReport::failure("invalid_host", started, None, error.to_string());
+            }
+        };
         let url = format!("https://{}/media/albums/blank.jpg", config.api_host);
-        let started = std::time::Instant::now();
-        let response = self
+        let response = match self
             .inner
             .client
             .get(url)
             .header(reqwest::header::USER_AGENT, &self.inner.config.user_agent)
             .send()
-            .await?;
+            .await
+        {
+            Ok(response) => response,
+            Err(error) => {
+                return HostProbeReport::failure(
+                    probe_error_stage(&error),
+                    started,
+                    None,
+                    error.to_string(),
+                );
+            }
+        };
         let status = response.status();
         if !status.is_success() {
-            return Err(BackendError::HttpStatus {
-                status: status.as_u16(),
-                body: String::new(),
-            });
+            return HostProbeReport::failure(
+                "http",
+                started,
+                Some(status.as_u16()),
+                format!("CDN probe returned HTTP {}", status.as_u16()),
+            );
         }
         let is_image = response
             .headers()
@@ -737,31 +859,54 @@ impl JmClient {
             .and_then(|value| value.to_str().ok())
             .is_some_and(|value| value.to_ascii_lowercase().starts_with("image/"));
         if !is_image {
-            return Err(BackendError::InvalidResponse(
-                "CDN probe did not return an image".into(),
-            ));
+            return HostProbeReport::failure(
+                "response",
+                started,
+                Some(status.as_u16()),
+                "CDN probe did not return an image",
+            );
         }
-        Ok(started.elapsed().as_millis().max(1) as u64)
+        HostProbeReport::success(started, status.as_u16())
     }
 
-    pub async fn measure_api_host(&self, host: &str, timeout: Duration) -> BackendResult<u64> {
-        tokio::time::timeout(timeout, self.measure_api_host_inner(host))
-            .await
-            .map_err(|_| BackendError::InvalidResponse("API probe timed out".into()))?
+    pub async fn measure_image_host(&self, host: &str, timeout: Duration) -> BackendResult<u64> {
+        self.probe_image_host(host, timeout).await.into_result()
     }
 
-    async fn measure_api_host_inner(&self, host: &str) -> BackendResult<u64> {
-        let config = JmClientConfig {
+    pub async fn probe_api_host(&self, host: &str, timeout: Duration) -> HostProbeReport {
+        let started = std::time::Instant::now();
+        match tokio::time::timeout(timeout, self.probe_api_host_inner(host, started)).await {
+            Ok(report) => report,
+            Err(_) => HostProbeReport::failure("timeout", started, None, "API probe timed out"),
+        }
+    }
+
+    async fn probe_api_host_inner(
+        &self,
+        host: &str,
+        started: std::time::Instant,
+    ) -> HostProbeReport {
+        let config = match (JmClientConfig {
             api_host: host.to_string(),
             ..JmClientConfig::default()
-        }
-        .validated()?;
-        let timestamp = unix_timestamp()?;
+        })
+        .validated()
+        {
+            Ok(config) => config,
+            Err(error) => {
+                return HostProbeReport::failure("invalid_host", started, None, error.to_string());
+            }
+        };
+        let timestamp = match unix_timestamp() {
+            Ok(timestamp) => timestamp,
+            Err(error) => {
+                return HostProbeReport::failure("response", started, None, error.to_string());
+            }
+        };
         let token = md5_hex(&format!("{timestamp}{APP_TOKEN_SECRET}"));
         let tokenparam = format!("{timestamp},{}", self.inner.config.app_version);
         let url = format!("https://{}{}", config.api_host, ApiPath::Comics.as_str());
-        let started = std::time::Instant::now();
-        let response = self
+        let response = match self
             .inner
             .client
             .get(url)
@@ -775,15 +920,32 @@ impl JmClient {
             .header("tokenparam", tokenparam)
             .header(reqwest::header::USER_AGENT, &self.inner.config.user_agent)
             .send()
-            .await?;
+            .await
+        {
+            Ok(response) => response,
+            Err(error) => {
+                return HostProbeReport::failure(
+                    probe_error_stage(&error),
+                    started,
+                    None,
+                    error.to_string(),
+                );
+            }
+        };
         let status = response.status();
         if !status.is_success() {
-            return Err(BackendError::HttpStatus {
-                status: status.as_u16(),
-                body: String::new(),
-            });
+            return HostProbeReport::failure(
+                "http",
+                started,
+                Some(status.as_u16()),
+                format!("API probe returned HTTP {}", status.as_u16()),
+            );
         }
-        Ok(started.elapsed().as_millis().max(1) as u64)
+        HostProbeReport::success(started, status.as_u16())
+    }
+
+    pub async fn measure_api_host(&self, host: &str, timeout: Duration) -> BackendResult<u64> {
+        self.probe_api_host(host, timeout).await.into_result()
     }
 
     pub async fn scramble_id(&self, chapter_id: i64) -> BackendResult<i64> {
@@ -2572,5 +2734,29 @@ mod tests {
         assert_eq!(categories["blocks"][0]["title"], "5");
         assert_eq!(categories["blocks"][0]["content"][0], "tag");
         assert_eq!(categories["blocks"][0]["content"][1], "tag-2");
+    }
+
+    #[test]
+    fn probe_error_text_is_classified_by_failure_stage() {
+        assert_eq!(
+            probe_error_stage_from_text("dns error: failed to lookup address", false, true),
+            "dns"
+        );
+        assert_eq!(
+            probe_error_stage_from_text("tls handshake failed: invalid certificate", false, true),
+            "tls"
+        );
+        assert_eq!(
+            probe_error_stage_from_text("connection refused", false, true),
+            "connect"
+        );
+        assert_eq!(
+            probe_error_stage_from_text("builder error", true, false),
+            "invalid_host"
+        );
+        assert_eq!(
+            probe_error_stage_from_text("request failed", false, false),
+            "network"
+        );
     }
 }

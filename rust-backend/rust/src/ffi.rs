@@ -396,6 +396,19 @@ async fn dispatch(request: InvokeRequest) -> InvokeResponse {
                     .map(|value| value.to_string()),
             )
         }
+        "probe_server" => {
+            let host = string_param(&params, "host")
+                .or_else(|| string_value(&params))
+                .filter(|value| !value.trim().is_empty())
+                .unwrap_or_else(|| state.client.config().api_host.clone());
+            let timeout = Duration::from_millis(
+                int_param(&params, "timeout_ms")
+                    .unwrap_or(2_000)
+                    .clamp(200, 10_000) as u64,
+            );
+            let report = state.client.probe_api_host(&host, timeout).await;
+            InvokeResponse::success_value(&json!(report))
+        }
         "ping_cdn" => {
             let host = string_param(&params, "host")
                 .or_else(|| string_value(&params))
@@ -413,6 +426,19 @@ async fn dispatch(request: InvokeRequest) -> InvokeResponse {
                     .await
                     .map(|value| value.to_string()),
             )
+        }
+        "probe_cdn" => {
+            let host = string_param(&params, "host")
+                .or_else(|| string_value(&params))
+                .filter(|value| !value.trim().is_empty())
+                .unwrap_or_else(|| state.client.config().image_host.clone());
+            let timeout = Duration::from_millis(
+                int_param(&params, "timeout_ms")
+                    .unwrap_or(2_000)
+                    .clamp(200, 10_000) as u64,
+            );
+            let report = state.client.probe_image_host(&host, timeout).await;
+            InvokeResponse::success_value(&json!(report))
         }
         "http_get" => {
             let url = string_value(&params).unwrap_or_default();

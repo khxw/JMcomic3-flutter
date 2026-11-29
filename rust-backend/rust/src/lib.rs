@@ -17,6 +17,6 @@ pub mod store;
 #[cfg(target_os = "android")]
 pub mod android_jni;
 
-pub use client::JmClient;
+pub use client::{HostProbeReport, JmClient};
 pub use config::JmClientConfig;
 pub use error::{BackendError, BackendResult};

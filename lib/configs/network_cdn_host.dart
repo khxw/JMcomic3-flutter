@@ -259,12 +259,14 @@ class CdnOptionRow extends StatefulWidget {
 }
 
 class _CdnOptionRowState extends State<CdnOptionRow> {
-  late Future<HostPingResult> _feature;
+  late Future<HostPingMeasurement> _feature;
 
   @override
   void initState() {
     super.initState();
-    _feature = measureHostPing(() => methods.pingCdn(widget.value));
+    _feature = measureHostPingDetailed(
+      () => methods.probeCdnHost(widget.value),
+    );
   }
 
   @override
@@ -286,15 +288,19 @@ class _CdnOptionRowState extends State<CdnOptionRow> {
             future: _feature,
             builder: (
               BuildContext context,
-              AsyncSnapshot<HostPingResult> snapshot,
+              AsyncSnapshot<HostPingMeasurement> snapshot,
             ) {
               if (snapshot.connectionState != ConnectionState.done) {
                 return const NetworkPingStatus.loading();
               }
-              if (snapshot.hasError) {
+              if (snapshot.hasError || !snapshot.hasData) {
                 return const NetworkPingStatus.failed();
               }
-              return NetworkPingStatus.result(snapshot.requireData);
+              final measurement = snapshot.requireData;
+              if (measurement.failure != null) {
+                return NetworkPingStatus.failed(failure: measurement.failure);
+              }
+              return NetworkPingStatus.result(measurement.result!);
             },
           ),
         ],
