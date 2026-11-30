@@ -81,9 +81,8 @@ Back up bookshelf, history, and download settings before upgrading.
   dynamic route refresh, caching, and automatic switching on invalid responses.
 - API and image route tests now distinguish DNS failures, connection timeouts,
   TLS errors, and HTTP status codes instead of showing a generic failure.
-- Added a dedicated DoH page with Off, Automatic fallback, and
-  DoH-only modes; AliDNS, Tencent, Cloudflare, Google, and custom services are
-  shown as direct selectable options, with a live working-status card.
+- Added DoH with Off, Automatic system-DNS fallback, and DoH-only modes,
+  supporting AliDNS, Tencent, Cloudflare, Google, and custom HTTPS services.
 - Home category rails now load at most two requests concurrently, reducing
   connection contention during startup and fast scrolling.
 - Redesigned the About page so project links, app information, and the
