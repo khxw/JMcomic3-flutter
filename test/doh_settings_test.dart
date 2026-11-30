@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jmcomic3/configs/doh.dart';
 import 'package:jmcomic3/l10n/app_localizations.dart';
+import 'package:jmcomic3/screens/doh_settings_screen.dart';
 
 const _channel = MethodChannel('methods');
 
@@ -107,9 +108,16 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('doh-setting')));
     await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('doh-settings-page')), findsOneWidget);
+    expect(find.byType(AlertDialog), findsNothing);
     expect(find.text('Secure DNS (DoH)'), findsWidgets);
 
-    await tester.tap(find.text('Automatic'));
+    await tester.tap(find.byKey(const ValueKey('doh-mode-auto')));
+    await tester.drag(
+      find.byKey(const ValueKey('doh-settings-list')),
+      const Offset(0, -420),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('doh-test')));
     await tester.pumpAndSettle();
 
