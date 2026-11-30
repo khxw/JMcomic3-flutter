@@ -14,7 +14,7 @@ Widget dohSetting() {
       return ListTile(
         key: const ValueKey('doh-setting'),
         leading: const Icon(Icons.enhanced_encryption_outlined),
-        title: Text(context.l10n.tr('安全 DNS（DoH）', en: 'Secure DNS (DoH)')),
+        title: const Text('DoH'),
         subtitle: Text(
           config.mode == DohMode.off ? mode : '$mode · $provider',
           maxLines: 1,
@@ -129,7 +129,7 @@ class _DohSettingsScreenState extends State<DohSettingsScreen> {
       backgroundColor: scheme.surface,
       appBar: AppBar(
         leading: const AppBackButton(),
-        title: Text(context.l10n.tr('安全 DNS（DoH）', en: 'Secure DNS (DoH)')),
+        title: const Text('DoH'),
         backgroundColor: scheme.surface,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -144,6 +144,8 @@ class _DohSettingsScreenState extends State<DohSettingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  // Intentional non-const: the card reads mutable runtime status.
+                  // ignore: prefer_const_constructors
                   _DohWorkingStatusCard(),
                   const SizedBox(height: 14),
                   _DohSection(

@@ -116,7 +116,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('doh-settings-page')), findsOneWidget);
     expect(find.byType(AlertDialog), findsNothing);
-    expect(find.text('Secure DNS (DoH)'), findsWidgets);
+    expect(find.text('DoH'), findsWidgets);
     expect(find.byKey(const ValueKey('doh-working-status')), findsOneWidget);
     expect(
       find.byKey(const ValueKey('doh-provider-alidns')),

@@ -10,7 +10,7 @@ JMComic3 并存安装。
 
 ## 当前版本
 
-**v1.8.189+318** · Android ARM64 · API 24+
+**v1.8.190+319** · Android ARM64 · API 24+
 
 - 最新发布：[GitHub Releases](https://github.com/khxw/JMcomic3-flutter/releases/latest)
 - 完整更新记录：[CHANGELOG.md](https://github.com/khxw/JMcomic3-flutter/blob/main/CHANGELOG.md)
@@ -20,7 +20,7 @@ JMComic3 并存安装。
 
 | 文件 | 用途 |
 | --- | --- |
-| `JMComic3-Mod-v1.8.189-arm64-v8a-release.apk` | 适用于支持 ARM64 的 Android 设备 |
+| `JMComic3-Mod-v1.8.190-arm64-v8a-release.apk` | 适用于支持 ARM64 的 Android 设备 |
 | `SHA256SUMS.txt` | 校验 APK 文件完整性 |
 
 当前 Fork 只发布 **Android ARM64 APK**。本仓库没有为这个修改版提供 ARM32、
@@ -58,7 +58,7 @@ Windows 或 AAB 安装包。
 - 登录接口返回 404、HTML 或网络错误时自动切换 API 线路，全部线路不可用时只显示简短提示。
 - API 与图片线路补充内置后备线路，动态线路列表支持并行拉取、缓存和异常切换。
 - API 与图片线路测速会区分 DNS 失败、连接超时、TLS 错误和 HTTP 状态码，不再只显示笼统的“失败”。
-- 新增独立的安全 DNS（DoH）设置页：支持关闭、自动回退和仅 DoH 三种模式；阿里、腾讯、Cloudflare、Google 和自定义服务直接展开选择，并提供工作状态卡。
+- 新增独立的 DoH 设置页：支持关闭、自动回退和仅 DoH 三种模式；阿里、腾讯、Cloudflare、Google 和自定义服务直接展开选择，并提供工作状态卡。
 - 首页分类栏目最多同时加载 2 个请求，减少启动和快速滚动时的连接争抢。
 - 重做关于页分区卡片布局，项目链接、应用信息和非官方声明使用独立分区卡片。
 - 放大开源许可页的完整应用图标，解决图标内部字母过小的问题。
@@ -91,13 +91,13 @@ Windows 或 AAB 安装包。
 Windows PowerShell 校验示例：
 
 ```powershell
-Get-FileHash .\JMComic3-Mod-v1.8.189-arm64-v8a-release.apk -Algorithm SHA256
+Get-FileHash .\JMComic3-Mod-v1.8.190-arm64-v8a-release.apk -Algorithm SHA256
 ```
 
 当前 APK SHA-256：
 
 ```text
-088FFF51B8827982E5997D1C8D8754992508F37E81E09FF66C191F3356C7DC8A
+66E4A7D87D763AD929D27D5079C1661624F8192DBB8DFE0769D73B6996A25FE0
 ```
 
 ## 构建
