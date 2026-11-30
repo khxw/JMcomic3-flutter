@@ -86,6 +86,12 @@ void main() {
             'latency_ms': 24,
             'addresses': ['93.184.215.14'],
             'message': '',
+            'status': {
+              'endpoint': 'https://dns.alidns.com/dns-query',
+              'last_latency_ms': 24,
+              'last_error': null,
+              'fallback_used': false,
+            },
           });
         default:
           return _response('');
@@ -111,6 +117,7 @@ void main() {
     expect(find.byKey(const ValueKey('doh-settings-page')), findsOneWidget);
     expect(find.byType(AlertDialog), findsNothing);
     expect(find.text('Secure DNS (DoH)'), findsWidgets);
+    expect(find.byKey(const ValueKey('doh-working-status')), findsOneWidget);
     expect(
       find.byKey(const ValueKey('doh-provider-alidns')),
       findsOneWidget,
@@ -135,7 +142,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('doh-mode-auto')));
     await tester.drag(
       find.byKey(const ValueKey('doh-settings-list')),
-      const Offset(0, -420),
+      const Offset(0, -900),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('doh-test')));
@@ -151,6 +158,7 @@ void main() {
           .join(' | '),
     );
     expect(find.textContaining('DoH healthy'), findsOneWidget);
+    expect(find.textContaining('Last query 24 ms'), findsOneWidget);
     expect(currentDohSettings.mode, DohMode.auto);
     expect(currentDohSettings.provider, DohProvider.alidns);
     expect(tester.takeException(), isNull);

@@ -107,6 +107,7 @@ class _DohSettingsScreenState extends State<DohSettingsScreen> {
     try {
       final response = await methods.testDoh('www.example.com');
       if (!mounted) return;
+      applyDohResponse(response);
       setState(() {
         _busy = false;
         _testResult = DohTestResult.fromJson(response);
@@ -143,6 +144,8 @@ class _DohSettingsScreenState extends State<DohSettingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  _DohWorkingStatusCard(),
+                  const SizedBox(height: 14),
                   _DohSection(
                     icon: Icons.shield_outlined,
                     title: context.l10n.tr('工作模式', en: 'Operating mode'),
@@ -294,10 +297,9 @@ class _DohSettingsScreenState extends State<DohSettingsScreen> {
                       en: 'Save current settings and resolve www.example.com',
                     ),
                     children: [
-                      _DohRuntimeCard(status: currentDohStatus),
                       if (_testResult != null) ...[
-                        const SizedBox(height: 10),
                         _DohTestStatus(result: _testResult!),
+                        const SizedBox(height: 10),
                       ],
                       if (_error.isNotEmpty) ...[
                         const SizedBox(height: 10),
@@ -477,6 +479,144 @@ class _DohProviderOption extends StatelessWidget {
   }
 }
 
+class _DohWorkingStatusCard extends StatelessWidget {
+  const _DohWorkingStatusCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final config = currentDohSettings;
+    final status = currentDohStatus;
+    final disabled = config.mode == DohMode.off;
+    final hasError = status.lastError != null && status.lastError!.isNotEmpty;
+    final fallback = status.fallbackUsed;
+    final healthy = !disabled && !hasError && !fallback;
+    final color = disabled
+        ? scheme.onSurfaceVariant
+        : hasError
+            ? scheme.error
+            : fallback
+                ? scheme.tertiary
+                : scheme.primary;
+    final icon = disabled
+        ? Icons.dns_outlined
+        : hasError
+            ? Icons.error_outline_rounded
+            : fallback
+                ? Icons.alt_route_rounded
+                : Icons.shield_rounded;
+    final badge = disabled
+        ? context.l10n.tr('未启用', en: 'Disabled')
+        : hasError
+            ? context.l10n.tr('异常', en: 'Error')
+            : fallback
+                ? context.l10n.tr('已回退', en: 'Fallback')
+                : context.l10n.tr('正常', en: 'Healthy');
+    final detail = disabled
+        ? context.l10n.tr('当前使用系统 DNS', en: 'Using system DNS')
+        : status.lastLatencyMs != null
+            ? context.l10n.tr(
+                '最近查询 ${status.lastLatencyMs} ms',
+                en: 'Last query ${status.lastLatencyMs} ms',
+              )
+            : context.l10n.tr(
+                '已启用，等待首次查询',
+                en: 'Enabled, waiting for the first query',
+              );
+    return Container(
+      key: const ValueKey('doh-working-status'),
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: .1),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color.withValues(alpha: .3)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: scheme.surface.withValues(alpha: .72),
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: Icon(icon, color: color),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 5,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      context.l10n.tr('工作状态', en: 'Working status'),
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: color.withValues(alpha: .14),
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                      child: Text(
+                        badge,
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              color: color,
+                              fontWeight: FontWeight.w700,
+                            ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  '${dohModeLabel(context, config.mode)} · '
+                  '${dohProviderLabel(context, config.provider)}',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
+                      ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  status.endpoint.isEmpty
+                      ? dohProviderLabel(context, config.provider)
+                      : status.endpoint,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  hasError ? status.lastError! : detail,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: hasError ? scheme.error : color,
+                        fontWeight: healthy ? FontWeight.w600 : FontWeight.w500,
+                      ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _DohSection extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -623,72 +763,6 @@ class _DohModeOption extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _DohRuntimeCard extends StatelessWidget {
-  final DohRuntimeStatus status;
-
-  const _DohRuntimeCard({required this.status});
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final endpoint =
-        status.endpoint.isEmpty ? currentDohSettings.provider : status.endpoint;
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest.withValues(alpha: .5),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '$endpoint',
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                ),
-          ),
-          if (status.lastLatencyMs != null) ...[
-            const SizedBox(height: 5),
-            Text(
-              context.l10n.tr(
-                '最近查询 ${status.lastLatencyMs} ms',
-                en: 'Last query ${status.lastLatencyMs} ms',
-              ),
-              style: Theme.of(context).textTheme.labelSmall,
-            ),
-          ],
-          if (status.fallbackUsed) ...[
-            const SizedBox(height: 5),
-            Text(
-              context.l10n.tr(
-                '最近一次已回退系统 DNS',
-                en: 'Most recent query fell back to system DNS',
-              ),
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: scheme.tertiary,
-                  ),
-            ),
-          ],
-          if (status.lastError != null && status.lastError!.isNotEmpty) ...[
-            const SizedBox(height: 5),
-            Text(
-              status.lastError!,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: scheme.error,
-                  ),
-            ),
-          ],
-        ],
       ),
     );
   }
