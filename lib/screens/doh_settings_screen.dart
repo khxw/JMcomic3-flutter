@@ -143,8 +143,6 @@ class _DohSettingsScreenState extends State<DohSettingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _DohHeader(status: currentDohStatus),
-                  const SizedBox(height: 14),
                   _DohSection(
                     icon: Icons.shield_outlined,
                     title: context.l10n.tr('工作模式', en: 'Operating mode'),
@@ -215,31 +213,44 @@ class _DohSettingsScreenState extends State<DohSettingsScreen> {
                       en: 'Use a built-in service or your own HTTPS DNS endpoint',
                     ),
                     children: [
-                      DropdownButtonFormField<DohProvider>(
-                        initialValue: _provider,
-                        decoration: InputDecoration(
-                          labelText: context.l10n.tr('服务商', en: 'Provider'),
-                          border: const OutlineInputBorder(),
+                      _DohProviderOption(
+                        key: const ValueKey('doh-provider-alidns'),
+                        selected: _provider == DohProvider.alidns,
+                        title: dohProviderLabel(context, DohProvider.alidns),
+                        endpoint: 'https://dns.alidns.com/dns-query',
+                        onTap: _dohProviderTap(DohProvider.alidns),
+                      ),
+                      _DohProviderOption(
+                        key: const ValueKey('doh-provider-tencent'),
+                        selected: _provider == DohProvider.tencent,
+                        title: dohProviderLabel(context, DohProvider.tencent),
+                        endpoint: 'https://doh.pub/dns-query',
+                        onTap: _dohProviderTap(DohProvider.tencent),
+                      ),
+                      _DohProviderOption(
+                        key: const ValueKey('doh-provider-cloudflare'),
+                        selected: _provider == DohProvider.cloudflare,
+                        title:
+                            dohProviderLabel(context, DohProvider.cloudflare),
+                        endpoint: 'https://cloudflare-dns.com/dns-query',
+                        onTap: _dohProviderTap(DohProvider.cloudflare),
+                      ),
+                      _DohProviderOption(
+                        key: const ValueKey('doh-provider-google'),
+                        selected: _provider == DohProvider.google,
+                        title: dohProviderLabel(context, DohProvider.google),
+                        endpoint: 'https://dns.google/dns-query',
+                        onTap: _dohProviderTap(DohProvider.google),
+                      ),
+                      _DohProviderOption(
+                        key: const ValueKey('doh-provider-custom'),
+                        selected: _provider == DohProvider.custom,
+                        title: dohProviderLabel(context, DohProvider.custom),
+                        endpoint: context.l10n.tr(
+                          '使用自定义 HTTPS DoH 地址',
+                          en: 'Use a custom HTTPS DoH endpoint',
                         ),
-                        items: [
-                          for (final provider in DohProvider.values)
-                            DropdownMenuItem(
-                              value: provider,
-                              child: Text(
-                                dohProviderLabel(context, provider),
-                              ),
-                            ),
-                        ],
-                        onChanged: _busy
-                            ? null
-                            : (provider) {
-                                if (provider == null) return;
-                                setState(() {
-                                  _provider = provider;
-                                  _testResult = null;
-                                  _error = '';
-                                });
-                              },
+                        onTap: _dohProviderTap(DohProvider.custom),
                       ),
                       if (_provider == DohProvider.custom) ...[
                         const SizedBox(height: 12),
@@ -377,95 +388,90 @@ class _DohSettingsScreenState extends State<DohSettingsScreen> {
       ),
     );
   }
+
+  VoidCallback? _dohProviderTap(DohProvider provider) {
+    if (_busy) return null;
+    return () => setState(() {
+          _provider = provider;
+          _testResult = null;
+          _error = '';
+        });
+  }
 }
 
-class _DohHeader extends StatelessWidget {
-  final DohRuntimeStatus status;
+class _DohProviderOption extends StatelessWidget {
+  final bool selected;
+  final String title;
+  final String endpoint;
+  final VoidCallback? onTap;
 
-  const _DohHeader({required this.status});
+  const _DohProviderOption({
+    required this.selected,
+    required this.title,
+    required this.endpoint,
+    required this.onTap,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final enabled = currentDohSettings.mode != DohMode.off;
-    return Container(
-      padding: const EdgeInsets.all(17),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            scheme.primaryContainer.withValues(alpha: .84),
-            scheme.tertiaryContainer.withValues(alpha: .55),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(22),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: scheme.surface.withValues(alpha: .7),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Icon(
-              Icons.enhanced_encryption_rounded,
-              color: scheme.primary,
-            ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: selected
+            ? scheme.primaryContainer.withValues(alpha: .46)
+            : scheme.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(15),
+          side: BorderSide(
+            color: selected
+                ? scheme.primary.withValues(alpha: .55)
+                : scheme.outlineVariant.withValues(alpha: .42),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+            child: Row(
               children: [
-                Text(
-                  context.l10n.tr(
-                    '加密 DNS 查询',
-                    en: 'Encrypted DNS queries',
-                  ),
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
+                Icon(
+                  selected
+                      ? Icons.radio_button_checked_rounded
+                      : Icons.radio_button_off_rounded,
+                  size: 20,
+                  color: selected ? scheme.primary : scheme.outline,
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  context.l10n.tr(
-                    '通过 HTTPS 查询 A/AAAA 记录，降低本地明文 DNS 被观察或篡改的风险。',
-                    en: 'Resolve A/AAAA records over HTTPS to reduce exposure to '
-                        'plaintext DNS observation or tampering.',
-                  ),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                        height: 1.4,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleSmall
+                            ?.copyWith(fontWeight: FontWeight.w700),
                       ),
-                ),
-                const SizedBox(height: 9),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: scheme.surface.withValues(alpha: .62),
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                  child: Text(
-                    enabled
-                        ? context.l10n.tr('已启用', en: 'Enabled')
-                        : context.l10n.tr('未启用', en: 'Disabled'),
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: enabled
-                              ? scheme.primary
-                              : scheme.onSurfaceVariant,
-                          fontWeight: FontWeight.w700,
-                        ),
+                      const SizedBox(height: 2),
+                      Text(
+                        endpoint,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }

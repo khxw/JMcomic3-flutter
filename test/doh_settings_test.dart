@@ -111,6 +111,26 @@ void main() {
     expect(find.byKey(const ValueKey('doh-settings-page')), findsOneWidget);
     expect(find.byType(AlertDialog), findsNothing);
     expect(find.text('Secure DNS (DoH)'), findsWidgets);
+    expect(
+      find.byKey(const ValueKey('doh-provider-alidns')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('doh-provider-tencent')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('doh-provider-cloudflare')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('doh-provider-google')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('doh-provider-custom')),
+      findsOneWidget,
+    );
 
     await tester.tap(find.byKey(const ValueKey('doh-mode-auto')));
     await tester.drag(
