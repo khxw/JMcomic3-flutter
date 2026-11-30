@@ -43,6 +43,15 @@
   以及 `android/app/src/main/jniLibs/` 中的 `libncnn.so`。
 - 保留 [BSD 3-Clause 及随包第三方声明](third_party/ncnn/LICENSE.txt)。
 
+## hickory-dns
+
+- 项目：[hickory-dns/hickory-dns](https://github.com/hickory-dns/hickory-dns)。
+- 使用组件：`hickory-resolver 0.26.4`，用于可选的安全 DNS（DoH）解析。
+- 对应实现：`rust-backend/rust/src/doh.rs`，通过 HTTPS 查询 A/AAAA 记录，
+  并在“自动”模式下支持回退系统 DNS。
+- 许可证：MIT OR Apache-2.0。完整文本保存在
+  [`third_party/hickory-dns/`](third_party/hickory-dns/)。
+
 ## nihui/waifu2x-ncnn-vulkan
 
 - 项目：[nihui/waifu2x-ncnn-vulkan](https://github.com/nihui/waifu2x-ncnn-vulkan)。

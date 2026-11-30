@@ -12,6 +12,7 @@ use tokio::task::JoinSet;
 use crate::config::normalize_host;
 use crate::contract::{InvokeRequest, InvokeResponse};
 use crate::crypto::decrypt_api_domain_server;
+use crate::doh::DohConfig;
 use crate::download::{album_dir, chapter_dir, manager_shared, DownloadControl, DownloadManager};
 use crate::export::{export_album, ExportFormat};
 use crate::history::HistoryStore;
@@ -179,6 +180,13 @@ fn client_from_store(store: &PropertyStore) -> BackendResult<JmClient> {
     if !proxy.trim().is_empty() {
         config.proxy_url = Some(proxy);
     }
+    config.doh = DohConfig::from_values(
+        &store.load("doh_mode")?,
+        &store.load("doh_provider")?,
+        &store.load("doh_url")?,
+        &store.load("doh_bootstrap_ips")?,
+    )
+    .unwrap_or_default();
     let client = JmClient::new(config)?;
     let cookie = store.load("cookie")?;
     if !cookie.trim().is_empty() {
@@ -378,6 +386,42 @@ async fn dispatch(request: InvokeRequest) -> InvokeResponse {
             }
         }
         "get_proxy" => property_response(&state, "proxy"),
+        "get_doh_config" => doh_config_response(&state),
+        "set_doh_config" => {
+            let doh = match DohConfig::from_values(
+                &string_param(&params, "mode").unwrap_or_else(|| "off".into()),
+                &string_param(&params, "provider").unwrap_or_else(|| "alidns".into()),
+                &string_param(&params, "url").unwrap_or_default(),
+                &string_param(&params, "bootstrap_ips").unwrap_or_default(),
+            ) {
+                Ok(config) => config,
+                Err(error) => return InvokeResponse::error(error.to_string()),
+            };
+            let mut config = state.client.config().clone();
+            config.doh = doh.clone();
+            if let Err(error) = JmClient::new(config) {
+                return InvokeResponse::error(error.to_string());
+            }
+            let saves = [
+                ("doh_mode", doh.mode.as_str().to_string()),
+                ("doh_provider", doh.provider.as_str().to_string()),
+                ("doh_url", doh.custom_url.clone()),
+                ("doh_bootstrap_ips", doh.bootstrap_ip_strings().join(",")),
+            ];
+            for (key, value) in saves {
+                if let Err(error) = state.store.save(key, &value) {
+                    return InvokeResponse::error(error.to_string());
+                }
+            }
+            match reset_client_preserving_cookie(&state) {
+                Ok(()) => doh_config_response(&state),
+                Err(error) => InvokeResponse::error(error),
+            }
+        }
+        "test_doh" => {
+            let host = string_param(&params, "host").unwrap_or_else(|| "www.example.com".into());
+            result_value(Ok(state.client.test_doh(&host).await))
+        }
         "ping_server" => {
             let host = string_param(&params, "host")
                 .or_else(|| string_value(&params))
@@ -1954,6 +1998,13 @@ async fn page_image_batch(state: &BackendState, params: &Value) -> InvokeRespons
     InvokeResponse::success_value(&json!({
         "version": 1,
         "items": items,
+    }))
+}
+
+fn doh_config_response(state: &BackendState) -> InvokeResponse {
+    InvokeResponse::success_value(&json!({
+        "config": state.client.config().doh.as_json(),
+        "status": state.client.doh_status(),
     }))
 }
 

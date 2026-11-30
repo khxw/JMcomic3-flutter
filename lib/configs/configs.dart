@@ -32,6 +32,7 @@ import 'download_and_export_to.dart';
 import 'export_path.dart';
 import 'export_rename.dart';
 import 'disable_recommend_content.dart';
+import 'doh.dart';
 import 'ignore_upgrade_pop.dart';
 import 'ignore_view_log.dart';
 import 'is_pro.dart';
@@ -49,11 +50,16 @@ import 'pager_view_mode.dart';
 
 Future initConfigs(BuildContext context) async {
   final androidVersionFuture = initAndroidVersion();
-  final hostFuture = Future.wait<void>([
-    initApiHost(),
-    initCdnHost(),
+  final networkSetupFuture = Future.wait<void>([
+    initDoh(),
     initProxy(),
   ]);
+  final hostFuture = networkSetupFuture.then<void>((_) async {
+    await Future.wait<void>([
+      initApiHost(),
+      initCdnHost(),
+    ]);
+  });
   final settingsFuture = Future.wait<void>([
     initPassed(),
     initAndroidDisplayMode(),

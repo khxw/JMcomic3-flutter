@@ -1871,6 +1871,41 @@ class Methods {
     return _invoke("get_proxy", "");
   }
 
+  Future<Map<String, dynamic>> getDohConfig() async {
+    return _decodeMapResponse(
+      await _invoke("get_doh_config", ""),
+      "get_doh_config",
+      nullAsEmpty: true,
+    );
+  }
+
+  Future<Map<String, dynamic>> setDohConfig({
+    required String mode,
+    required String provider,
+    String url = "",
+    String bootstrapIps = "",
+  }) async {
+    _clearResponseCaches();
+    return _decodeMapResponse(
+      await _invoke("set_doh_config", {
+        "mode": mode,
+        "provider": provider,
+        "url": url,
+        "bootstrap_ips": bootstrapIps,
+      }),
+      "set_doh_config",
+      nullAsEmpty: true,
+    );
+  }
+
+  Future<Map<String, dynamic>> testDoh(String host) async {
+    return _decodeMapResponse(
+      await _invoke("test_doh", {"host": host}),
+      "test_doh",
+      nullAsEmpty: true,
+    );
+  }
+
   Future webDavSync(dynamic params) {
     return _invoke("sync_webdav", params);
   }

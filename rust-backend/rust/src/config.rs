@@ -1,6 +1,7 @@
 use std::net::{Ipv4Addr, Ipv6Addr};
 use std::time::Duration;
 
+use crate::doh::DohConfig;
 use crate::error::{BackendError, BackendResult};
 
 pub const DEFAULT_API_HOST: &str = "www.cdngwc.club";
@@ -21,6 +22,7 @@ pub struct JmClientConfig {
     pub request_timeout: Duration,
     pub max_retries: usize,
     pub proxy_url: Option<String>,
+    pub doh: DohConfig,
 }
 
 impl Default for JmClientConfig {
@@ -33,6 +35,7 @@ impl Default for JmClientConfig {
             request_timeout: Duration::from_secs(15),
             max_retries: 2,
             proxy_url: None,
+            doh: DohConfig::default(),
         }
     }
 }
@@ -49,6 +52,7 @@ impl JmClientConfig {
                 "request timeout must be greater than zero".into(),
             ));
         }
+        self.doh = self.doh.validated()?;
         Ok(self)
     }
 }

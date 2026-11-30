@@ -16,6 +16,14 @@ const _bundledLicenses = <({
     packages: ['realcugan-ncnn-vulkan'],
   ),
   (
+    asset: 'third_party/hickory-dns/LICENSE-APACHE',
+    packages: ['hickory-resolver'],
+  ),
+  (
+    asset: 'third_party/hickory-dns/LICENSE-MIT',
+    packages: ['hickory-resolver'],
+  ),
+  (
     asset: 'third_party/zoomable_positioned_list/LICENSE',
     packages: ['zoomable_positioned_list'],
   ),

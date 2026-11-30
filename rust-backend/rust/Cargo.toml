@@ -23,6 +23,7 @@ anyhow = "1"
 base64 = "0.22"
 bytes = "1"
 flate2 = "1"
+hickory-resolver = { version = "0.26.4", default-features = false, features = ["https-ring", "tokio", "webpki-roots"] }
 image = { version = "0.25", default-features = false, features = ["gif", "jpeg", "png", "webp"] }
 jni = "0.21"
 md5 = "0.7"

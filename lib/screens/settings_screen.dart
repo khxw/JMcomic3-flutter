@@ -7,6 +7,7 @@ import 'package:jmcomic3/configs/app_font_size.dart';
 import 'package:jmcomic3/configs/app_locale.dart';
 import 'package:jmcomic3/configs/app_orientation.dart';
 import 'package:jmcomic3/configs/categories_sort.dart';
+import 'package:jmcomic3/configs/doh.dart';
 import 'package:jmcomic3/configs/display_jmcode.dart';
 import 'package:jmcomic3/configs/download_and_export_to.dart';
 import 'package:jmcomic3/configs/export_rename.dart';
@@ -422,6 +423,7 @@ class _SettingsState extends State<SettingsScreen> {
                   children: [
                     apiHostSetting(),
                     cdnHostSetting(),
+                    dohSetting(),
                     proxySetting(),
                     const Divider(height: 1),
                     createFavoriteFolderItemTile(context),

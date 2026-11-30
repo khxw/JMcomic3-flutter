@@ -3,6 +3,7 @@ pub mod client;
 pub mod config;
 pub mod contract;
 pub mod crypto;
+pub mod doh;
 pub mod download;
 pub mod error;
 pub mod export;

@@ -18,6 +18,7 @@ void main() {
 
     expect(packages, contains('Tencent ncnn'));
     expect(packages, contains('realcugan-ncnn-vulkan'));
+    expect(packages, contains('hickory-resolver'));
     expect(packages, contains('zoomable_positioned_list'));
     expect(
       packages,

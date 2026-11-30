@@ -13,6 +13,7 @@ use tokio::task::JoinSet;
 
 use crate::config::JmClientConfig;
 use crate::crypto::{decrypt_api_data, md5_hex};
+use crate::doh::DohResolver;
 use crate::error::{BackendError, BackendResult};
 use crate::models::{JmApiResponse, SearchSort};
 
@@ -193,6 +194,7 @@ struct Inner {
     config: JmClientConfig,
     client: Client,
     cookie_jar: Arc<Jar>,
+    doh_resolver: Option<DohResolver>,
 }
 
 #[derive(Clone)]
@@ -203,6 +205,7 @@ pub struct JmClient {
 impl JmClient {
     pub fn new(config: JmClientConfig) -> BackendResult<Self> {
         let config = config.validated()?;
+        let doh_resolver = DohResolver::new(config.doh.clone())?;
         let cookie_jar = Arc::new(Jar::default());
         let mut builder = Client::builder()
             .cookie_provider(cookie_jar.clone())
@@ -211,6 +214,9 @@ impl JmClient {
             .tcp_keepalive(Duration::from_secs(30))
             .pool_idle_timeout(Duration::from_secs(90))
             .pool_max_idle_per_host(16);
+        if let Some(resolver) = doh_resolver.clone() {
+            builder = builder.dns_resolver(Arc::new(resolver));
+        }
         if let Some(proxy_url) = config.proxy_url.as_deref() {
             let proxy = reqwest::Proxy::all(proxy_url).map_err(|error| {
                 BackendError::Config(format!("invalid proxy `{proxy_url}`: {error}"))
@@ -225,12 +231,48 @@ impl JmClient {
                 config,
                 client,
                 cookie_jar,
+                doh_resolver,
             }),
         })
     }
 
     pub fn config(&self) -> &JmClientConfig {
         &self.inner.config
+    }
+
+    pub fn doh_status(&self) -> Value {
+        match self.inner.doh_resolver.as_ref() {
+            Some(resolver) => serde_json::to_value(resolver.status()).unwrap_or_else(|_| {
+                json!({
+                    "mode": self.inner.config.doh.mode.as_str(),
+                    "provider": self.inner.config.doh.provider.as_str(),
+                    "endpoint": self.inner.config.doh.endpoint(),
+                })
+            }),
+            None => json!({
+                "mode": self.inner.config.doh.mode.as_str(),
+                "provider": self.inner.config.doh.provider.as_str(),
+                "endpoint": self.inner.config.doh.endpoint(),
+                "bootstrap_ips": self.inner.config.doh.bootstrap_ip_strings(),
+                "last_success_ms": null,
+                "last_latency_ms": null,
+                "last_error": null,
+                "fallback_used": false,
+            }),
+        }
+    }
+
+    pub async fn test_doh(&self, host: &str) -> Value {
+        match self.inner.doh_resolver.as_ref() {
+            Some(resolver) => resolver.test_lookup(host).await,
+            None => json!({
+                "ok": false,
+                "stage": "disabled",
+                "latency_ms": null,
+                "message": "DoH is disabled",
+                "status": self.doh_status(),
+            }),
+        }
     }
 
     pub async fn login(&self, username: &str, password: &str) -> BackendResult<Value> {

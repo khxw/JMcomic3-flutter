@@ -3,7 +3,7 @@ description: JMComic3 Mod comic browser
 
 publish_to: 'none'
 
-version: 1.8.185+314
+version: 1.8.186+315
 
 environment:
   sdk: ">=3.0.0 <4.0.0"
@@ -46,5 +46,7 @@ flutter:
     - lib/assets/super_resolution_manifest.json
     - third_party/ncnn/LICENSE.txt
     - third_party/realcugan-ncnn-vulkan/LICENSE.txt
+    - third_party/hickory-dns/LICENSE-APACHE
+    - third_party/hickory-dns/LICENSE-MIT
     - third_party/zoomable_positioned_list/LICENSE
     - third_party/zoomable_positioned_list/LICENSE.fuchsia
