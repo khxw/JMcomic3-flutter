@@ -10,7 +10,7 @@ JMComic3 并存安装。
 
 ## 当前版本
 
-**v1.8.210+339** · Android ARM64 · API 24+
+**v1.8.211+340** · Android ARM64 · API 24+
 
 - 最新发布：[GitHub Releases](https://github.com/khxw/JMcomic3-flutter/releases/latest)
 - 完整更新记录：[CHANGELOG.md](https://github.com/khxw/JMcomic3-flutter/blob/main/CHANGELOG.md)
@@ -20,7 +20,7 @@ JMComic3 并存安装。
 
 | 文件 | 用途 |
 | --- | --- |
-| `JMComic3-Mod-v1.8.210-arm64-v8a-release.apk` | 适用于支持 ARM64 的 Android 设备 |
+| `JMComic3-Mod-v1.8.211-arm64-v8a-release.apk` | 适用于支持 ARM64 的 Android 设备 |
 | `SHA256SUMS.txt` | 校验 APK 文件完整性 |
 
 当前 Fork 只发布 **Android ARM64 APK**。本仓库没有为这个修改版提供 ARM32、
@@ -61,7 +61,7 @@ Windows 或 AAB 安装包。
 - 新增 DoH：支持关闭、自动回退系统 DNS 和仅 DoH 三种模式，可使用阿里、腾讯、Cloudflare、Google 或自定义 HTTPS 服务。
 - 登录会话优先复用现有 Cookie；阅读中会话失效时自动恢复登录并重试图片，无法恢复时提供重新登录入口，并补充错误级运行日志。
 - 优化亮暗主题切换：主题颜色立即切换，并以轻量背景淡出替代整页逐帧重建，降低切换时的掉帧感。
-- 优化首页、书架和个人中心切换：固定页面实例并预加载书架，切换使用独立控制器和无缓存透明层，避免空帧和闪烁。
+- 优化首页、书架和个人中心切换：固定页面实例、预加载书架并移除书架切换时的圆形加载动画，避免空帧和闪烁。
 - 首页分类栏目最多同时加载 2 个请求，减少启动和快速滚动时的连接争抢。
 - 重做关于页分区卡片布局，项目链接、应用信息和非官方声明使用独立分区卡片。
 - 放大开源许可页的完整应用图标，解决图标内部字母过小的问题。
@@ -94,13 +94,13 @@ Windows 或 AAB 安装包。
 Windows PowerShell 校验示例：
 
 ```powershell
-Get-FileHash .\JMComic3-Mod-v1.8.210-arm64-v8a-release.apk -Algorithm SHA256
+Get-FileHash .\JMComic3-Mod-v1.8.211-arm64-v8a-release.apk -Algorithm SHA256
 ```
 
 当前 APK SHA-256：
 
 ```text
-4C8B33A405D91E1218FE0E564B4B04E4249A77A0F1E9BE5DDCEF449BB699BB0C
+9250900CC660F35770E65FBF9C0D93E80163B2B9E9C57AFDC5A9908A3CC742E2
 ```
 
 ## 构建

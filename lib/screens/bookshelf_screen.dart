@@ -9,7 +9,6 @@ import 'package:jmcomic3/l10n/app_localizations.dart';
 import 'package:jmcomic3/screens/bookshelf_group_management_screen.dart';
 import 'package:jmcomic3/screens/bookshelf_group_screen.dart';
 import 'package:jmcomic3/screens/components/badge.dart';
-import 'package:jmcomic3/screens/components/content_loading.dart';
 import 'package:jmcomic3/screens/favorites_screen.dart';
 
 class BookshelfScreen extends StatefulWidget {
@@ -24,7 +23,6 @@ class _BookshelfScreenState extends State<BookshelfScreen> {
   static const _sortTitle = "title";
   static const _sortAuthor = "author";
 
-  bool _loading = localBookshelfItems.isEmpty;
   String _sort = _sortRecent;
   var _section = _BookshelfSection.local;
 
@@ -65,7 +63,6 @@ class _BookshelfScreenState extends State<BookshelfScreen> {
       if (_sortNames(context).containsKey(savedSort)) {
         _sort = savedSort;
       }
-      _loading = false;
     });
     final refresh = refreshLocalBookshelfUpdates(force: force);
     if (force) {
@@ -242,9 +239,6 @@ class _BookshelfScreenState extends State<BookshelfScreen> {
   }
 
   Widget _buildBody(BuildContext context) {
-    if (_loading) {
-      return const ContentLoading();
-    }
     final folders = _folders(context);
     if (folders.isEmpty) {
       return _EmptyBookshelf(onCreateGroup: _manageGroups);

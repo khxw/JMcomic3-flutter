@@ -20,7 +20,7 @@ identity allows the modified app and upstream JMComic3 to be installed together.
 
 ## Current release
 
-**v1.8.210+339** · Android ARM64 · API 24+
+**v1.8.211+340** · Android ARM64 · API 24+
 
 - [Latest GitHub Release](https://github.com/khxw/JMcomic3-flutter/releases/latest)
 - [Changelog](CHANGELOG.md)
@@ -30,7 +30,7 @@ identity allows the modified app and upstream JMComic3 to be installed together.
 
 | File | Purpose |
 | --- | --- |
-| `JMComic3-Mod-v1.8.210-arm64-v8a-release.apk` | Android ARM64 devices |
+| `JMComic3-Mod-v1.8.211-arm64-v8a-release.apk` | Android ARM64 devices |
 | `SHA256SUMS.txt` | APK integrity verification |
 
 This fork currently publishes only an **Android ARM64 APK**. ARM32, Windows,
@@ -90,8 +90,8 @@ Back up bookshelf, history, and download settings before upgrading.
   fade instead of rebuilding the whole route with interpolated ThemeData,
   reducing dropped frames during light/dark switching.
 - Improved home, bookshelf, and profile tab transitions with persistent page
-  instances, bookshelf preloading, independent animation controllers, and no
-  cached opacity layer, avoiding blank frames and flicker.
+  instances, bookshelf preloading, and no circular loading animation during
+  bookshelf switches, avoiding blank frames and flicker.
 - Home category rails now load at most two requests concurrently, reducing
   connection contention during startup and fast scrolling.
 - Redesigned the About page so project links, app information, and the
@@ -137,13 +137,13 @@ Back up bookshelf, history, and download settings before upgrading.
 PowerShell verification:
 
 ```powershell
-Get-FileHash .\JMComic3-Mod-v1.8.210-arm64-v8a-release.apk -Algorithm SHA256
+Get-FileHash .\JMComic3-Mod-v1.8.211-arm64-v8a-release.apk -Algorithm SHA256
 ```
 
 Current APK SHA-256:
 
 ```text
-4C8B33A405D91E1218FE0E564B4B04E4249A77A0F1E9BE5DDCEF449BB699BB0C
+9250900CC660F35770E65FBF9C0D93E80163B2B9E9C57AFDC5A9908A3CC742E2
 ```
 
 ## Build
