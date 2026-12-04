@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:jmcomic3/basic/local_bookshelf.dart';
 import 'package:jmcomic3/basic/methods.dart';
 import 'package:jmcomic3/basic/platform.dart';
 import 'package:jmcomic3/configs/Authentication.dart';
@@ -95,6 +96,7 @@ Future initConfigs(BuildContext context) async {
     initAppOrientation(),
     initIgnoreVewLog(),
     initIgnoreUpgradePop(),
+    loadLocalBookshelf(),
   ]);
   final loginFuture = hostFuture.then<void>((_) async {
     unawaited(_prefetchHome());

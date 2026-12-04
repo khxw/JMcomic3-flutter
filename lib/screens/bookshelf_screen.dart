@@ -24,7 +24,7 @@ class _BookshelfScreenState extends State<BookshelfScreen> {
   static const _sortTitle = "title";
   static const _sortAuthor = "author";
 
-  bool _loading = true;
+  bool _loading = localBookshelfItems.isEmpty;
   String _sort = _sortRecent;
   var _section = _BookshelfSection.local;
 

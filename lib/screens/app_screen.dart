@@ -19,9 +19,10 @@ class AppScreen extends StatefulWidget {
 }
 
 class _AppScreenState extends State<AppScreen>
-    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
-  late final AnimationController _pageMotionController;
-  late final Animation<double> _pageMotion;
+    with TickerProviderStateMixin, WidgetsBindingObserver {
+  late AnimationController _pageMotionController;
+  late Animation<double> _pageMotion;
+  late final List<Widget> _pages;
   var _selectedIndex = 0;
   int? _previousIndex;
   var _tabSwitchInFlight = false;
@@ -39,6 +40,13 @@ class _AppScreenState extends State<AppScreen>
       parent: _pageMotionController,
       curve: Curves.easeInOutCubic,
     );
+    _pages = [
+      _BottomNavigationInset(
+        child: BrowserScreenWrapper(onSearchRequested: _openSearch),
+      ),
+      const _BottomNavigationInset(child: BookshelfScreen()),
+      const _BottomNavigationInset(child: UserScreen()),
+    ];
     Future<void>.delayed(Duration.zero, () async {
       if (!mounted) return;
       unawaited(webDavSyncAuto(context));
@@ -83,13 +91,24 @@ class _AppScreenState extends State<AppScreen>
         });
         return;
       }
-      _pageMotionController
-        ..stop()
-        ..value = 0;
+      final previousController = _pageMotionController;
+      final nextController = AnimationController(
+        vsync: this,
+        duration: const Duration(milliseconds: 180),
+      );
+      final nextMotion = CurvedAnimation(
+        parent: nextController,
+        curve: Curves.easeInOutCubic,
+      );
       setState(() {
         _previousIndex = previous;
         _selectedIndex = index;
+        _pageMotionController = nextController;
+        _pageMotion = nextMotion;
       });
+      await WidgetsBinding.instance.endOfFrame;
+      previousController.dispose();
+      if (!mounted) return;
       await _pageMotionController.forward();
     } finally {
       if (mounted) {
@@ -97,32 +116,6 @@ class _AppScreenState extends State<AppScreen>
       }
       _tabSwitchInFlight = false;
     }
-  }
-
-  List<Widget> _screens() {
-    return [
-      _withNavigationInset(
-        BrowserScreenWrapper(onSearchRequested: _openSearch),
-      ),
-      _withNavigationInset(const BookshelfScreen()),
-      _withNavigationInset(const UserScreen()),
-    ];
-  }
-
-  Widget _withNavigationInset(Widget child) {
-    final media = MediaQuery.of(context);
-    const navigationInset = 76.0;
-    return MediaQuery(
-      data: media.copyWith(
-        padding: media.padding.copyWith(
-          bottom: media.padding.bottom + navigationInset,
-        ),
-        viewPadding: media.viewPadding.copyWith(
-          bottom: media.viewPadding.bottom + navigationInset,
-        ),
-      ),
-      child: child,
-    );
   }
 
   void _openSearch() {
@@ -158,9 +151,10 @@ class _AppScreenState extends State<AppScreen>
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
     final keyboardVisible = media.viewInsets.bottom > 0;
-    final screens = _screens();
-    final pageOrder = List<int>.generate(screens.length, (index) => index)
-      ..sort((a, b) => _pageLayerRank(a).compareTo(_pageLayerRank(b)));
+    final screens = _pages;
+    final previousIndex = _previousIndex;
+    final advancesForward =
+        previousIndex == null || _selectedIndex > previousIndex;
 
     return Scaffold(
       extendBody: true,
@@ -172,7 +166,7 @@ class _AppScreenState extends State<AppScreen>
               key: const ValueKey('app-pages'),
               fit: StackFit.expand,
               children: [
-                for (final index in pageOrder)
+                for (var index = 0; index < screens.length; index++)
                   Positioned.fill(
                     key: ValueKey('app-page-layer-$index'),
                     child: TickerMode(
@@ -186,11 +180,15 @@ class _AppScreenState extends State<AppScreen>
                                 ? const ValueKey('app-page-motion')
                                 : null,
                             opacity: index == _selectedIndex
-                                ? _pageMotion
+                                ? advancesForward
+                                    ? _pageMotion
+                                    : kAlwaysCompleteAnimation
                                 : index == _previousIndex
-                                    ? kAlwaysCompleteAnimation
+                                    ? advancesForward
+                                        ? kAlwaysCompleteAnimation
+                                        : ReverseAnimation(_pageMotion)
                                     : kAlwaysDismissedAnimation,
-                            child: RepaintBoundary(child: screens[index]),
+                            child: screens[index],
                           ),
                         ),
                       ),
@@ -215,10 +213,27 @@ class _AppScreenState extends State<AppScreen>
       ),
     );
   }
+}
 
-  int _pageLayerRank(int index) {
-    if (index == _selectedIndex) return 2;
-    if (index == _previousIndex) return 1;
-    return 0;
+class _BottomNavigationInset extends StatelessWidget {
+  final Widget child;
+
+  const _BottomNavigationInset({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    const navigationInset = 76.0;
+    return MediaQuery(
+      data: media.copyWith(
+        padding: media.padding.copyWith(
+          bottom: media.padding.bottom + navigationInset,
+        ),
+        viewPadding: media.viewPadding.copyWith(
+          bottom: media.viewPadding.bottom + navigationInset,
+        ),
+      ),
+      child: child,
+    );
   }
 }
