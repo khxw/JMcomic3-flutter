@@ -29,3 +29,23 @@ void debugPrient(Object? message) {
   }
   debugPrint("$message");
 }
+
+void debugWarning(Object? message) {
+  AppLog.add(message, level: AppLogLevel.warning);
+  if (kDebugMode) {
+    debugPrint("$message");
+  }
+}
+
+void debugError(Object? message, {StackTrace? stackTrace}) {
+  AppLog.add(message, level: AppLogLevel.error);
+  if (stackTrace != null) {
+    AppLog.add(stackTrace, level: AppLogLevel.error);
+  }
+  if (kDebugMode) {
+    debugPrint("$message");
+    if (stackTrace != null) {
+      debugPrint("$stackTrace");
+    }
+  }
+}

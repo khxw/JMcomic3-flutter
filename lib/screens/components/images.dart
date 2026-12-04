@@ -10,6 +10,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:jmcomic3/basic/methods.dart';
+import 'package:jmcomic3/configs/login.dart';
 import 'package:jmcomic3/configs/super_resolution.dart';
 import 'package:jmcomic3/screens/components/types.dart';
 
@@ -976,12 +977,12 @@ class _JMPageImageState extends State<JMPageImage> {
       }
       return _path;
     } catch (error, stackTrace) {
-      debugPrient(
+      debugError(
         'page image load failed chapter=${widget.id} '
         'page=${widget.pageIndex ?? -1} image=${widget.imageName} '
         'local=${widget.localOnly}: $error',
+        stackTrace: stackTrace,
       );
-      debugPrient('page image load stack: $stackTrace');
       rethrow;
     }
   }
@@ -1017,7 +1018,7 @@ class _JMPageImageState extends State<JMPageImage> {
         onTrueSize(size);
       }
     } catch (error) {
-      debugPrient(
+      debugWarning(
         'page image size lookup failed chapter=$id '
         'page=${pageIndex ?? -1}: ${error.runtimeType}',
       );
@@ -1062,6 +1063,15 @@ class _JMPageImageState extends State<JMPageImage> {
       preserveSourceAspectRatio: widget.preserveSourceAspectRatio,
       imageProvider: widget.imageProvider,
       onReload: _reload,
+      onLoginRequired: () async {
+        final accepted = await ensureJwtAccess(
+          context,
+          feature: context.l10n.tr('阅读漫画', en: 'Comic reading'),
+        );
+        if (accepted && mounted) {
+          _reload();
+        }
+      },
       onDecodeError: _autoRetryOnDecodeError,
       onImageProvider: (provider) =>
           _recordPageImageDecodeKey(widget.id, widget.imageName, provider),
@@ -1089,6 +1099,7 @@ Widget pathFutureImage(
     VoidCallback? onReload,
     VoidCallback? onDecodeError,
     ValueChanged<ImageProvider>? onImageProvider,
+    FutureOr<void> Function()? onLoginRequired,
     bool offlineOnly = false,
     bool preserveSourceAspectRatio = false,
     bool fitDecodeToBounds = false,
@@ -1104,6 +1115,15 @@ Widget pathFutureImage(
               width,
               height,
               onReload: onReload,
+            );
+          }
+          if (snapshot.error is LoginRecoveryRequiredException &&
+              onLoginRequired != null) {
+            return buildLoginRequiredImage(
+              context,
+              width,
+              height,
+              onLoginRequired: onLoginRequired,
             );
           }
           return buildError(
@@ -1208,6 +1228,54 @@ Widget buildOfflineImageUnavailable(
   return GestureDetector(
     behavior: HitTestBehavior.opaque,
     onTap: onReload,
+    child: content,
+  );
+}
+
+Widget buildLoginRequiredImage(
+  BuildContext context,
+  double? width,
+  double? height, {
+  required FutureOr<void> Function() onLoginRequired,
+}) {
+  final content = SizedBox(
+    width: width,
+    height: height,
+    child: Center(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.lock_person_outlined,
+              size: (width != null && height != null)
+                  ? math.min(width, height).clamp(24.0, 48.0).toDouble()
+                  : 30,
+              color: Theme.of(context).colorScheme.tertiary,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              context.l10n.tr(
+                '登录状态已失效，点击重新登录',
+                en: 'Login expired. Tap to sign in again',
+              ),
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+  return GestureDetector(
+    key: const ValueKey('image-login-required'),
+    behavior: HitTestBehavior.opaque,
+    onTap: () => unawaited(Future.sync(onLoginRequired)),
     child: content,
   );
 }

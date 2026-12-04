@@ -346,6 +346,50 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('failed hidden login refresh reports that login is required',
+      (tester) async {
+    var favoriteCalls = 0;
+    var refreshCalls = 0;
+    String? recoveryMessage;
+    native.Methods.loginRecoveryFailedHandler = (message) async {
+      recoveryMessage = message;
+    };
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(_channel, (call) async {
+      final request =
+          jsonDecode(call.arguments as String) as Map<String, dynamic>;
+      switch (request['method']) {
+        case 'favorite':
+          favoriteCalls++;
+          return _errorResponse('JM API error 0: 请先登录');
+        case 'refresh_login':
+          refreshCalls++;
+          return _response({
+            'refreshed': false,
+            'needs_login': true,
+            'message': 'saved login credentials are unavailable',
+          });
+        default:
+          return _response('');
+      }
+    });
+    addTearDown(() {
+      messenger.setMockMethodCallHandler(_channel, null);
+      native.Methods.loginRecoveryFailedHandler = null;
+    });
+
+    await expectLater(
+      native.methods.favorite(),
+      throwsA(isA<native.LoginRecoveryRequiredException>()),
+    );
+
+    expect(favoriteCalls, 1);
+    expect(refreshCalls, 1);
+    expect(recoveryMessage, contains('请先登录'));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('invalid JSON switches API route and retries the request',
       (tester) async {
     var favoriteCalls = 0;

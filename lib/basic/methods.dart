@@ -17,6 +17,15 @@ export 'entities.dart';
 
 const methods = Methods._();
 
+class LoginRecoveryRequiredException implements Exception {
+  final String message;
+
+  const LoginRecoveryRequiredException(this.message);
+
+  @override
+  String toString() => message;
+}
+
 class Methods {
   const Methods._();
 
@@ -113,6 +122,7 @@ class Methods {
   static final AsyncSemaphore _readerImageSemaphore = AsyncSemaphore(4);
   static Set<int>? _locallyLikedCommentIdsCache;
   static Future<bool>? _loginRefreshInflight;
+  static FutureOr<void> Function(String message)? loginRecoveryFailedHandler;
   static Future<bool> Function(int observedVersion)? apiHostRecoveryHandler;
   static Future<bool> Function(int observedVersion)? cdnHostRecoveryHandler;
   static int apiRouteVersion = 0;
@@ -462,6 +472,7 @@ class Methods {
       }
       if (cdnRotations < 3 &&
           _imageBridgeMethods.contains(method) &&
+          !_isAuthenticationError(response.errorMessage) &&
           _isImageRequestError(response.errorMessage) &&
           await _rotateCdnHost(observedCdnRouteVersion)) {
         cdnRotations++;
@@ -473,10 +484,16 @@ class Methods {
     }
 
     if (response.errorMessage.isNotEmpty) {
+      final authenticationError = _isAuthenticationError(response.errorMessage);
       AppLog.add(
         '[api] $method failed: ${response.errorMessage}',
         level: AppLogLevel.error,
       );
+      if (authenticationError &&
+          method != "login" &&
+          method != "refresh_login") {
+        await _notifyLoginRecoveryFailed(response.errorMessage);
+      }
       if (shouldDebug) {
         debugPrient(
           "[download-api:err] method=$method errorClass=${_errorClass(response.errorMessage)}",
@@ -487,7 +504,13 @@ class Methods {
           "backend-pro-gate method=$method errorClass=${_errorClass(response.errorMessage)}",
         );
       }
-      throw StateError(_userFacingApiError(method, response.errorMessage));
+      final userMessage = _userFacingApiError(method, response.errorMessage);
+      if (authenticationError &&
+          method != "login" &&
+          method != "refresh_login") {
+        throw LoginRecoveryRequiredException(userMessage);
+      }
+      throw StateError(userMessage);
     }
     if (shouldDebug) {
       debugPrient(
@@ -512,12 +535,20 @@ class Methods {
         lower.contains("please log in") ||
         lower.contains("please sign in") ||
         lower.contains("login expired") ||
+        lower.contains("session expired") ||
+        lower.contains("authentication required") ||
+        lower.contains("token expired") ||
         message.contains("请先登录") ||
+        message.contains("请登录") ||
         message.contains("請先登錄") ||
         message.contains("登录已过期") ||
         message.contains("登錄已過期") ||
+        message.contains("登录状态失效") ||
+        message.contains("会话已过期") ||
         message.contains("尚未登录") ||
-        message.contains("未登录");
+        message.contains("未登录") ||
+        message.contains("未授權") ||
+        message.contains("未授权");
   }
 
   bool _isInvalidApiResponse(String message) {
@@ -610,12 +641,39 @@ class Methods {
     try {
       final response =
           _decodeInvokeResponse(await _invokeRaw("refresh_login", ""));
-      if (response.errorMessage.isNotEmpty) return false;
+      if (response.errorMessage.isNotEmpty) {
+        debugError(
+          'automatic login refresh failed: ${response.errorMessage}',
+        );
+        return false;
+      }
       final decoded = jsonDecode(_stripJsonBom(response.responseData));
-      return decoded is Map && decoded["refreshed"] == true;
-    } catch (error) {
-      debugPrient("automatic login refresh failed: ${error.runtimeType}");
+      if (decoded is Map && decoded["refreshed"] == true) {
+        debugPrient('automatic login refresh succeeded');
+        return true;
+      }
+      final message = decoded is Map ? '${decoded["message"] ?? ""}' : '';
+      debugError(
+        message.isEmpty
+            ? 'automatic login refresh unavailable'
+            : 'automatic login refresh unavailable: $message',
+      );
       return false;
+    } catch (error) {
+      debugError("automatic login refresh failed: ${error.runtimeType}");
+      return false;
+    }
+  }
+
+  Future<void> _notifyLoginRecoveryFailed(String message) async {
+    final handler = loginRecoveryFailedHandler;
+    if (handler == null) return;
+    try {
+      await handler(message);
+    } catch (error) {
+      debugWarning(
+        'login recovery state update failed: ${error.runtimeType}',
+      );
     }
   }
 

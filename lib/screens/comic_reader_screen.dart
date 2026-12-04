@@ -113,7 +113,7 @@ class _ComicReaderScreenState extends State<ComicReaderScreen>
         await methods.album(comicId);
       }
     } catch (error, stackTrace) {
-      debugPrient(
+      debugWarning(
           "server history failed: ${error.runtimeType}/${stackTrace.runtimeType}");
     }
   }
@@ -148,6 +148,10 @@ class _ComicReaderScreenState extends State<ComicReaderScreen>
       widget.onChapterOpened?.call(targetId);
     } catch (error, stackTrace) {
       if (!mounted || revision != _chapterRequest) return;
+      debugError(
+        'reader chapter load failed: ${error.runtimeType}',
+        stackTrace: stackTrace,
+      );
       setState(() {
         if (!preserveCurrent) _chapter = null;
         _chapterError = error;
@@ -839,7 +843,7 @@ abstract class _ComicReaderState extends State<_ComicReader>
       _preloadAround(_current);
     } catch (error, stack) {
       if (!mounted) return;
-      debugPrient(
+      debugError(
         'reader next chapter append failed: '
         '${error.runtimeType}/${stack.runtimeType}',
       );
@@ -951,7 +955,7 @@ abstract class _ComicReaderState extends State<_ComicReader>
     }
 
     unawaited(run().catchError((Object error, StackTrace stack) {
-      debugPrient('reader preload failed: ${error.runtimeType}');
+      debugWarning('reader preload failed: ${error.runtimeType}');
     }));
   }
 
@@ -1419,7 +1423,7 @@ abstract class _ComicReaderState extends State<_ComicReader>
     try {
       await widget.onChangeEp(id, _fullScreen);
     } catch (error) {
-      debugPrient('reader chapter navigation failed: ${error.runtimeType}');
+      debugError('reader chapter navigation failed: ${error.runtimeType}');
     } finally {
       _navigationInFlight = false;
     }

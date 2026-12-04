@@ -1586,6 +1586,23 @@ async fn pre_login_response(state: &BackendState) -> InvokeResponse {
     }
 
     let mut auto_login_error = None;
+    if !guest_mode && !cookie.trim().is_empty() {
+        state
+            .client
+            .add_cookie_header(&cookie, &state.client.api_base_url());
+        match state.client.user_profile().await {
+            Ok(self_info) => {
+                let _ = state.store.save("cookie", &cookie);
+                return InvokeResponse::success_value(&json!({
+                    "pre_set": true,
+                    "pre_login": true,
+                    "message": "",
+                    "self_info": self_info,
+                }));
+            }
+            Err(error) => auto_login_error = Some(error.to_string()),
+        }
+    }
     if !guest_mode && !username.trim().is_empty() && !password.is_empty() {
         match state.client.login(&username, &password).await {
             Ok(self_info) => {
@@ -1598,26 +1615,6 @@ async fn pre_login_response(state: &BackendState) -> InvokeResponse {
                 }));
             }
             Err(error) => auto_login_error = Some(error.to_string()),
-        }
-    }
-
-    if !cookie.trim().is_empty() {
-        state
-            .client
-            .add_cookie_header(&cookie, &state.client.api_base_url());
-        match state.client.user_profile().await {
-            Ok(self_info) => {
-                return InvokeResponse::success_value(&json!({
-                    "pre_set": true,
-                    "pre_login": true,
-                    "message": "",
-                    "self_info": self_info,
-                }));
-            }
-            Err(error) if auto_login_error.is_none() => {
-                auto_login_error = Some(error.to_string());
-            }
-            Err(_) => {}
         }
     }
 
@@ -1734,14 +1731,43 @@ async fn refresh_login_response(state: &BackendState) -> InvokeResponse {
         .trim()
         .eq_ignore_ascii_case("true");
     if guest_mode {
-        return InvokeResponse::success_value(&json!({"refreshed": false}));
+        return InvokeResponse::success_value(&json!({
+            "refreshed": false,
+            "needs_login": true,
+            "message": "guest mode is active",
+        }));
     }
+
+    let cookie = state.store.load("cookie").unwrap_or_default();
+    if !cookie.trim().is_empty() {
+        state
+            .client
+            .add_cookie_header(&cookie, &state.client.api_base_url());
+        match state.client.user_profile().await {
+            Ok(self_info) => {
+                let _ = state.store.save("cookie", &cookie);
+                return InvokeResponse::success_value(&json!({
+                    "refreshed": true,
+                    "self_info": self_info,
+                }));
+            }
+            Err(error) if is_api_route_failure(&error.to_string()) => {
+                return InvokeResponse::error(error.to_string());
+            }
+            Err(_) => {}
+        }
+    }
+
     let username =
         first_non_empty_property(&state.store, &["remember_login_username", "load_username"]);
     let password =
         first_non_empty_property(&state.store, &["remember_login_password", "load_password"]);
     if username.trim().is_empty() || password.is_empty() {
-        return InvokeResponse::success_value(&json!({"refreshed": false}));
+        return InvokeResponse::success_value(&json!({
+            "refreshed": false,
+            "needs_login": true,
+            "message": "saved login credentials are unavailable",
+        }));
     }
     match state.client.login(&username, &password).await {
         Ok(self_info) => {
@@ -1751,7 +1777,18 @@ async fn refresh_login_response(state: &BackendState) -> InvokeResponse {
                 "self_info": self_info,
             }))
         }
-        Err(error) => InvokeResponse::error(error.to_string()),
+        Err(error) if is_api_route_failure(&error.to_string()) => {
+            InvokeResponse::error(error.to_string())
+        }
+        Err(error) => {
+            let message = error.to_string();
+            clear_rejected_session(state, &message);
+            InvokeResponse::success_value(&json!({
+                "refreshed": false,
+                "needs_login": true,
+                "message": message,
+            }))
+        }
     }
 }
 

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:jmcomic3/basic/app_log.dart';
+import 'package:jmcomic3/basic/log.dart';
 
 void main() {
   setUp(AppLog.clear);
@@ -30,6 +30,20 @@ void main() {
     expect(
       AppLog.entries.last.message,
       'entry-${AppLog.maxEntries + 7}',
+    );
+  });
+
+  test('debugError records failures in the errors-only stream', () {
+    debugError(
+      'reader page failed',
+      stackTrace: StackTrace.current,
+    );
+
+    expect(AppLog.entries.first.level, AppLogLevel.error);
+    expect(AppLog.entries.first.message, 'reader page failed');
+    expect(
+      AppLog.entries.where((entry) => entry.level == AppLogLevel.error).length,
+      greaterThanOrEqualTo(2),
     );
   });
 }

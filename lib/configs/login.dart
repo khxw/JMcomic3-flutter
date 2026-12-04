@@ -48,6 +48,7 @@ set _loginState(LoginStatus value) {
 }
 
 Future initLogin(BuildContext context) async {
+  Methods.loginRecoveryFailedHandler = _markLoginRecoveryRequired;
   try {
     _guestMode = parseBoolPropertyValue(
       await methods.loadProperty(_guestModePropertyName),
@@ -69,7 +70,7 @@ Future initLogin(BuildContext context) async {
       _loginState = _guestMode ? LoginStatus.guest : LoginStatus.loginField;
     }
   } catch (e, st) {
-    debugPrient("$e\n$st");
+    debugError("$e", stackTrace: st);
     _loginState = _guestMode ? LoginStatus.guest : LoginStatus.loginField;
     _loginMessage = _safeLoginMessage(context, "$e");
   } finally {
@@ -178,7 +179,7 @@ Future fav(BuildContext buildContext) async {
   try {
     favData = (await methods.favorite()).folderList;
   } catch (e, st) {
-    debugPrient("$e\n$st");
+    debugError("$e", stackTrace: st);
     if (buildContext.mounted) {
       defaultToast(buildContext, "$e");
     }
@@ -211,7 +212,7 @@ Future login(
     }
     fav(context);
   } catch (e, st) {
-    debugPrient("$e\n$st");
+    debugError("$e", stackTrace: st);
     _loginState = LoginStatus.loginField;
     _loginMessage = _safeLoginMessage(context, "$e");
   }
@@ -251,10 +252,29 @@ Future<bool> refreshSelfInfo() async {
     _selfInfo = nextSelfInfo;
     _event.broadcast();
     return true;
-  } catch (error, stackTrace) {
-    debugPrient(
-        "refresh account info failed: ${error.runtimeType}/${stackTrace.runtimeType}");
+  } catch (error) {
+    debugWarning(
+      "refresh account info failed: ${error.runtimeType}",
+    );
     return false;
+  }
+}
+
+void _markLoginRecoveryRequired(String message) {
+  final compact = message
+      .replaceAll(RegExp(r'<[^>]+>'), ' ')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+  _loginMessage =
+      compact.length <= 180 ? compact : '${compact.substring(0, 180)}…';
+  if (_guestMode) {
+    if (_status != LoginStatus.guest) {
+      _loginState = LoginStatus.guest;
+    }
+    return;
+  }
+  if (_status != LoginStatus.loginField) {
+    _loginState = LoginStatus.loginField;
   }
 }
 
@@ -324,9 +344,8 @@ Future<void> logoutAccount() async {
   _loginState = LoginStatus.guest;
   try {
     await methods.saveProperty(_guestModePropertyName, "true");
-  } catch (error, stackTrace) {
-    debugPrient(
-        "guest mode persistence failed: ${error.runtimeType}/${stackTrace.runtimeType}");
+  } catch (error) {
+    debugWarning("guest mode persistence failed: ${error.runtimeType}");
   }
 }
 
