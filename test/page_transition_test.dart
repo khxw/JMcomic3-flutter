@@ -14,6 +14,8 @@ void main() {
         home: const Scaffold(body: Text('previous page')),
       ),
     );
+    await tester.pump();
+    expect(find.text('previous page'), findsOneWidget);
 
     navigatorKey.currentState!.push(
       MaterialPageRoute<void>(
@@ -30,7 +32,8 @@ void main() {
     expect(find.text('current page'), findsOneWidget);
     expect(find.text('previous page'), findsOneWidget);
 
-    await tester.pump(const Duration(milliseconds: 16));
+    await tester.pump(const Duration(milliseconds: 1));
+    await tester.pump(const Duration(milliseconds: 50));
     final reverseOpacities = tester
         .widgetList<FadeTransition>(find.byType(FadeTransition))
         .map((transition) => transition.opacity.value);
