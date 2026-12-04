@@ -8,6 +8,7 @@ import 'package:jmcomic3/l10n/app_localizations.dart';
 import 'package:jmcomic3/screens/bookshelf_screen.dart';
 import 'package:jmcomic3/screens/browser_screen.dart';
 import 'package:jmcomic3/screens/components/compose_ui.dart';
+import 'package:jmcomic3/screens/components/glass_ui.dart';
 import 'package:jmcomic3/screens/search_screen.dart';
 import 'package:jmcomic3/screens/user_screen.dart';
 
@@ -136,6 +137,8 @@ class _AppScreenState extends State<AppScreen>
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
+    final theme = Theme.of(context);
+    final glass = theme.extension<AppGlassTheme>();
     final keyboardVisible = media.viewInsets.bottom > 0;
     final screens = _screens();
     final pages = IndexedStack(
@@ -152,7 +155,9 @@ class _AppScreenState extends State<AppScreen>
 
     return Scaffold(
       extendBody: true,
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: glass?.enabled == true
+          ? Colors.transparent
+          : theme.colorScheme.surface,
       body: Stack(
         children: [
           Positioned.fill(

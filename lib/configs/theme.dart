@@ -7,6 +7,7 @@ import '../basic/commons.dart';
 import '../basic/log.dart';
 import '../basic/methods.dart';
 import '../basic/reader_system_ui.dart';
+import '../screens/components/glass_ui.dart';
 import 'string_property.dart';
 
 const _seedColor = Color(0xFFECEFF2);
@@ -21,16 +22,29 @@ final ColorScheme _darkColorScheme = ColorScheme.fromSeed(
   brightness: Brightness.dark,
 );
 
-final ThemeData _lightTheme =
-    _buildAppTheme(_lightColorScheme, Brightness.light);
-final ThemeData _darkTheme = _buildAppTheme(_darkColorScheme, Brightness.dark);
+final Map<String, ThemeData> _themeCache = {};
 
-ThemeData get lightTheme => theme != "2" ? _lightTheme : _darkTheme;
+ThemeData _themeFor(Brightness brightness) {
+  final glass = normalizeGlassThemeCode(glassTheme);
+  final cacheKey = '${brightness.name}:$glass';
+  return _themeCache.putIfAbsent(cacheKey, () {
+    final scheme =
+        brightness == Brightness.light ? _lightColorScheme : _darkColorScheme;
+    final glassTheme = _buildGlassTheme(glass, scheme, brightness);
+    return _buildAppTheme(scheme, brightness, glassTheme);
+  });
+}
 
-ThemeData get darkTheme => theme != "1" ? _darkTheme : _lightTheme;
+ThemeData get lightTheme =>
+    theme != "2" ? _themeFor(Brightness.light) : _themeFor(Brightness.dark);
+
+ThemeData get darkTheme =>
+    theme != "1" ? _themeFor(Brightness.dark) : _themeFor(Brightness.light);
 
 const _propertyName = "theme";
 late String theme = "0";
+const _glassPropertyName = "glass_theme";
+late String glassTheme = "0";
 
 /// 归一化本地持久化的主题配置。
 ///
@@ -54,6 +68,33 @@ String normalizeThemeCode(String raw) {
   }
 }
 
+String normalizeGlassThemeCode(String raw) {
+  final value = parseStringPropertyValue(raw, trim: true).toLowerCase();
+  switch (value) {
+    case "0":
+    case "standard":
+    case "off":
+      return "0";
+    case "1":
+    case "frost":
+    case "frosted":
+      return "1";
+    case "2":
+    case "ink":
+    case "smoked":
+      return "2";
+    case "3":
+    case "sea":
+    case "sea-salt":
+      return "3";
+    case "4":
+    case "midnight":
+      return "4";
+    default:
+      return "0";
+  }
+}
+
 Map<String, String> _nameMap(BuildContext context) {
   return {
     "0": context.l10n.tr("自动 (如果设备支持)", en: "Auto (if supported)"),
@@ -62,7 +103,167 @@ Map<String, String> _nameMap(BuildContext context) {
   };
 }
 
-ThemeData _buildAppTheme(ColorScheme scheme, Brightness brightness) {
+Map<String, String> _glassNameMap(BuildContext context) {
+  return {
+    "0": context.l10n.tr("标准（关闭模糊）", en: "Standard (blur off)"),
+    "1": context.l10n.tr("柔雾玻璃", en: "Soft Frost"),
+    "2": context.l10n.tr("墨晶玻璃", en: "Ink Glass"),
+    "3": context.l10n.tr("海盐玻璃", en: "Sea Salt Glass"),
+    "4": context.l10n.tr("午夜玻璃", en: "Midnight Glass"),
+  };
+}
+
+AppGlassTheme _buildGlassTheme(
+  String code,
+  ColorScheme scheme,
+  Brightness brightness,
+) {
+  final dark = brightness == Brightness.dark;
+  switch (code) {
+    case "1":
+      return AppGlassTheme(
+        code: code,
+        enabled: true,
+        blurSigma: dark ? 13 : 16,
+        baseColor: dark ? const Color(0xFF0C1218) : const Color(0xFFEDF3F7),
+        surfaceColor: dark
+            ? Colors.black.withValues(alpha: .36)
+            : Colors.white.withValues(alpha: .58),
+        chromeColor: dark
+            ? Colors.black.withValues(alpha: .32)
+            : Colors.white.withValues(alpha: .64),
+        borderColor: dark
+            ? Colors.white.withValues(alpha: .15)
+            : Colors.white.withValues(alpha: .76),
+        shadowColor: Colors.black.withValues(alpha: dark ? .20 : .08),
+        glowPrimary: const Color(0x6686C8FF),
+        glowSecondary: const Color(0x55C9B8FF),
+        backdropColors: dark
+            ? const [
+                Color(0xFF0B1117),
+                Color(0xFF17232D),
+                Color(0xFF22202E),
+              ]
+            : const [
+                Color(0xFFF7FAFC),
+                Color(0xFFE2ECF3),
+                Color(0xFFE8E6F7),
+              ],
+      );
+    case "2":
+      // This follows the reader info bar: 8px blur, 28% black and a 16%
+      // white hairline while retaining brightness-appropriate text contrast.
+      return AppGlassTheme(
+        code: code,
+        enabled: true,
+        blurSigma: 8,
+        baseColor: dark ? const Color(0xFF0A0C0F) : const Color(0xFFE9EAEC),
+        surfaceColor: dark
+            ? Colors.black.withValues(alpha: .28)
+            : Colors.white.withValues(alpha: .52),
+        chromeColor: dark
+            ? Colors.black.withValues(alpha: .28)
+            : Colors.white.withValues(alpha: .56),
+        borderColor: dark
+            ? Colors.white.withValues(alpha: .16)
+            : Colors.black.withValues(alpha: .09),
+        shadowColor: Colors.black.withValues(alpha: dark ? .24 : .07),
+        glowPrimary: const Color(0x443D8EA3),
+        glowSecondary: const Color(0x33D4B483),
+        backdropColors: dark
+            ? const [
+                Color(0xFF080A0D),
+                Color(0xFF1C1D21),
+                Color(0xFF242023),
+              ]
+            : const [
+                Color(0xFFF1F1F2),
+                Color(0xFFD9DADD),
+                Color(0xFFEEE4E1),
+              ],
+      );
+    case "3":
+      return AppGlassTheme(
+        code: code,
+        enabled: true,
+        blurSigma: 18,
+        baseColor: dark ? const Color(0xFF06151A) : const Color(0xFFE8F4F5),
+        surfaceColor: dark
+            ? const Color(0x8A071B20)
+            : Colors.white.withValues(alpha: .55),
+        chromeColor: dark
+            ? const Color(0x990A252C)
+            : Colors.white.withValues(alpha: .60),
+        borderColor: dark ? const Color(0x6A72D4DE) : const Color(0x6688C8D0),
+        shadowColor: const Color(0x3300444D),
+        glowPrimary: const Color(0x664DC9D6),
+        glowSecondary: const Color(0x554D8FE8),
+        backdropColors: dark
+            ? const [
+                Color(0xFF06161A),
+                Color(0xFF0E2A31),
+                Color(0xFF10232E),
+              ]
+            : const [
+                Color(0xFFEFFBFB),
+                Color(0xFFCDE9EC),
+                Color(0xFFDCEAF8),
+              ],
+      );
+    case "4":
+      return AppGlassTheme(
+        code: code,
+        enabled: true,
+        blurSigma: 20,
+        baseColor: dark ? const Color(0xFF080B16) : const Color(0xFFEEF0F8),
+        surfaceColor: dark
+            ? const Color(0x990B1220)
+            : Colors.white.withValues(alpha: .52),
+        chromeColor: dark
+            ? const Color(0xA60D1526)
+            : Colors.white.withValues(alpha: .58),
+        borderColor: dark ? const Color(0x557AA2FF) : const Color(0x445C6F9E),
+        shadowColor: const Color(0x44030612),
+        glowPrimary: const Color(0x667A8DFF),
+        glowSecondary: const Color(0x55B66DFF),
+        backdropColors: dark
+            ? const [
+                Color(0xFF070A14),
+                Color(0xFF10172B),
+                Color(0xFF20172F),
+              ]
+            : const [
+                Color(0xFFF5F6FD),
+                Color(0xFFDEE3F6),
+                Color(0xFFEDE3F7),
+              ],
+      );
+    default:
+      return AppGlassTheme(
+        code: "0",
+        enabled: false,
+        blurSigma: 0,
+        baseColor: scheme.background,
+        surfaceColor: scheme.surfaceContainerLow,
+        chromeColor: scheme.surface,
+        borderColor: scheme.outlineVariant.withValues(alpha: .55),
+        shadowColor: Colors.black.withValues(alpha: dark ? .16 : .055),
+        glowPrimary: Colors.transparent,
+        glowSecondary: Colors.transparent,
+        backdropColors: [
+          scheme.background,
+          scheme.background,
+          scheme.background,
+        ],
+      );
+  }
+}
+
+ThemeData _buildAppTheme(
+  ColorScheme scheme,
+  Brightness brightness,
+  AppGlassTheme glass,
+) {
   final typography = Typography.material2021();
   final baseTextTheme =
       brightness == Brightness.light ? typography.black : typography.white;
@@ -87,13 +288,15 @@ ThemeData _buildAppTheme(ColorScheme scheme, Brightness brightness) {
   return ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
+    extensions: [glass],
     typography: typography,
     textTheme: textTheme,
     primaryTextTheme: textTheme,
-    scaffoldBackgroundColor: scheme.background,
+    scaffoldBackgroundColor:
+        glass.enabled ? Colors.transparent : scheme.background,
     dialogBackgroundColor: scheme.surface,
     appBarTheme: AppBarTheme(
-      backgroundColor: scheme.background,
+      backgroundColor: glass.enabled ? Colors.transparent : scheme.background,
       surfaceTintColor: Colors.transparent,
       foregroundColor: scheme.onSurface,
       elevation: 0,
@@ -105,11 +308,11 @@ ThemeData _buildAppTheme(ColorScheme scheme, Brightness brightness) {
       titleTextStyle: textTheme.titleMedium,
     ),
     bottomAppBarTheme: BottomAppBarThemeData(
-      color: scheme.surface,
+      color: glass.enabled ? Colors.transparent : scheme.surface,
       elevation: 1,
     ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: scheme.surface,
+      backgroundColor: glass.enabled ? Colors.transparent : scheme.surface,
       surfaceTintColor: Colors.transparent,
       indicatorColor: Colors.transparent,
       elevation: 2,
@@ -139,12 +342,15 @@ ThemeData _buildAppTheme(ColorScheme scheme, Brightness brightness) {
       elevation: 4,
     ),
     cardTheme: CardThemeData(
+      color: glass.enabled ? glass.surfaceColor : null,
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       surfaceTintColor: Colors.transparent,
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: scheme.surfaceContainerLow,
+      backgroundColor: glass.enabled
+          ? scheme.surfaceContainerLow.withValues(alpha: .94)
+          : scheme.surfaceContainerLow,
       elevation: 10,
       shadowColor: Colors.black.withValues(alpha: .22),
       surfaceTintColor: Colors.transparent,
@@ -163,8 +369,12 @@ ThemeData _buildAppTheme(ColorScheme scheme, Brightness brightness) {
       actionsPadding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
     ),
     bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: scheme.surface,
-      modalBackgroundColor: scheme.surface,
+      backgroundColor: glass.enabled
+          ? scheme.surface.withValues(alpha: .94)
+          : scheme.surface,
+      modalBackgroundColor: glass.enabled
+          ? scheme.surface.withValues(alpha: .94)
+          : scheme.surface,
       surfaceTintColor: Colors.transparent,
       shadowColor: Colors.black.withValues(alpha: .24),
       modalElevation: 12,
@@ -177,7 +387,9 @@ ThemeData _buildAppTheme(ColorScheme scheme, Brightness brightness) {
       ),
     ),
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: scheme.surfaceVariant,
+      backgroundColor: glass.enabled
+          ? scheme.surfaceVariant.withValues(alpha: .94)
+          : scheme.surfaceVariant,
       contentTextStyle: textTheme.bodyMedium
           ?.copyWith(color: scheme.onSurface, fontWeight: FontWeight.w400),
       behavior: SnackBarBehavior.floating,
@@ -186,7 +398,9 @@ ThemeData _buildAppTheme(ColorScheme scheme, Brightness brightness) {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: scheme.surfaceVariant,
+      fillColor: glass.enabled
+          ? scheme.surfaceVariant.withValues(alpha: .68)
+          : scheme.surfaceVariant,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
         borderSide: BorderSide(color: scheme.outline),
@@ -347,6 +561,9 @@ Future initTheme() async {
     );
   }
   theme = normalizeThemeCode(await methods.loadProperty(_propertyName));
+  glassTheme = normalizeGlassThemeCode(
+    await methods.loadProperty(_glassPropertyName),
+  );
   themeEvent.broadcast();
   _reloadBarColor();
 }
@@ -366,6 +583,29 @@ Future chooseTheme(BuildContext context) async {
     themeEvent.broadcast();
     _reloadBarColor();
   }
+}
+
+String glassThemeName(BuildContext context) {
+  return _glassNameMap(context)[glassTheme] ?? "-";
+}
+
+Future chooseGlassTheme(BuildContext context) async {
+  final nameMap = _glassNameMap(context);
+  String? choose = await chooseMapDialog(
+    context,
+    title: context.l10n.tr("选择玻璃主题", en: "Choose glass theme"),
+    values: nameMap.map((key, value) => MapEntry(value, key)),
+    tips: context.l10n.tr(
+      "以阅读信息条的模糊材质为基准，可随时切回标准界面。",
+      en: "Based on the reader info bar material. You can return to the standard UI at any time.",
+    ),
+  );
+  if (choose == null) return;
+  choose = normalizeGlassThemeCode(choose);
+  await methods.saveProperty(_glassPropertyName, choose);
+  glassTheme = choose;
+  themeEvent.broadcast();
+  _reloadBarColor();
 }
 
 void reloadBarColor({bool op = false}) {
@@ -407,6 +647,22 @@ Widget themeSetting(BuildContext context) {
         },
         title: Text(context.l10n.tr("主题", en: "Theme")),
         subtitle: Text(themeName(context)),
+      );
+    },
+  );
+}
+
+Widget glassThemeSetting(BuildContext context) {
+  return StatefulBuilder(
+    builder: (BuildContext context, void Function(void Function()) setState) {
+      return ListTile(
+        leading: const Icon(Icons.blur_on_rounded),
+        onTap: () async {
+          await chooseGlassTheme(context);
+          setState(() {});
+        },
+        title: Text(context.l10n.tr("玻璃主题", en: "Glass theme")),
+        subtitle: Text(glassThemeName(context)),
       );
     },
   );

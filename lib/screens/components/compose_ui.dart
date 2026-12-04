@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'glass_ui.dart';
+
 // Shared declarative UI primitives for the Compose-style app shell.
 
 class ComposeNavigationDestination {
@@ -32,6 +34,7 @@ class ComposeFloatingNavigationBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final glass = theme.extension<AppGlassTheme>();
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final showLabels = MediaQuery.textScalerOf(context).scale(10) <= 15;
     final visibilityDuration =
@@ -62,73 +65,70 @@ class ComposeFloatingNavigationBar extends StatelessWidget {
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 560),
-                child: ClipRRect(
+                child: GlassSurface(
                   borderRadius: BorderRadius.circular(30),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: scheme.surface.withValues(alpha: .97),
-                      borderRadius: BorderRadius.circular(30),
-                      border: Border.all(
-                        color: scheme.outlineVariant.withValues(alpha: .48),
-                      ),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(7),
-                      child: Stack(
-                        children: [
-                          Positioned.fill(
-                            child: IgnorePointer(
-                              child: AnimatedAlign(
-                                key: const ValueKey(
-                                  'compose-navigation-indicator',
-                                ),
-                                alignment: selectedAlignment,
-                                duration: selectionDuration,
-                                curve: Curves.easeOutCubic,
-                                child: FractionallySizedBox(
-                                  widthFactor: 1 / destinations.length,
-                                  heightFactor: 1,
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(2),
-                                    child: DecoratedBox(
-                                      decoration: BoxDecoration(
-                                        color: scheme.primaryContainer
-                                            .withValues(alpha: .88),
-                                        borderRadius: BorderRadius.circular(23),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: scheme.primary
-                                                .withValues(alpha: .08),
-                                            blurRadius: 12,
-                                            offset: const Offset(0, 4),
-                                          ),
-                                        ],
+                  padding: const EdgeInsets.all(7),
+                  color: glass?.enabled == true
+                      ? null
+                      : scheme.surface.withValues(alpha: .97),
+                  border: glass?.enabled == true
+                      ? null
+                      : Border.all(
+                          color: scheme.outlineVariant.withValues(alpha: .48),
+                        ),
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: AnimatedAlign(
+                            key: const ValueKey(
+                              'compose-navigation-indicator',
+                            ),
+                            alignment: selectedAlignment,
+                            duration: selectionDuration,
+                            curve: Curves.easeOutCubic,
+                            child: FractionallySizedBox(
+                              widthFactor: 1 / destinations.length,
+                              heightFactor: 1,
+                              child: Padding(
+                                padding: const EdgeInsets.all(2),
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: scheme.primaryContainer
+                                        .withValues(alpha: .88),
+                                    borderRadius: BorderRadius.circular(23),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: scheme.primary
+                                            .withValues(alpha: .08),
+                                        blurRadius: 12,
+                                        offset: const Offset(0, 4),
                                       ),
-                                    ),
+                                    ],
                                   ),
                                 ),
                               ),
                             ),
                           ),
-                          Row(
-                            children: [
-                              for (var index = 0;
-                                  index < destinations.length;
-                                  index++)
-                                Expanded(
-                                  child: _ComposeNavigationItem(
-                                    destination: destinations[index],
-                                    selected: selectedIndex == index,
-                                    showLabel: showLabels,
-                                    duration: selectionDuration,
-                                    onTap: () => onSelected(index),
-                                  ),
-                                ),
-                            ],
-                          ),
+                        ),
+                      ),
+                      Row(
+                        children: [
+                          for (var index = 0;
+                              index < destinations.length;
+                              index++)
+                            Expanded(
+                              child: _ComposeNavigationItem(
+                                destination: destinations[index],
+                                selected: selectedIndex == index,
+                                showLabel: showLabels,
+                                duration: selectionDuration,
+                                onTap: () => onSelected(index),
+                              ),
+                            ),
                         ],
                       ),
-                    ),
+                    ],
                   ),
                 ),
               ),
@@ -346,26 +346,18 @@ class ComposeSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: color ?? scheme.surfaceContainerLow.withValues(alpha: .82),
-        gradient: gradient,
-        borderRadius: borderRadius,
-        border: border ??
-            Border.all(color: scheme.outlineVariant.withValues(alpha: .55)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(
-              alpha:
-                  Theme.of(context).brightness == Brightness.dark ? .16 : .055,
-            ),
-            blurRadius: 22,
-            offset: const Offset(0, 9),
-          ),
-        ],
-      ),
-      child: Padding(padding: padding, child: child),
+    final theme = Theme.of(context);
+    final glassEnabled = theme.extension<AppGlassTheme>()?.enabled == true;
+    return GlassSurface(
+      padding: padding,
+      borderRadius: borderRadius,
+      gradient: gradient,
+      color: color ??
+          (glassEnabled
+              ? null
+              : theme.colorScheme.surfaceContainerLow.withValues(alpha: .82)),
+      border: border,
+      child: child,
     );
   }
 }

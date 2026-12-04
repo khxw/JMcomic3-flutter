@@ -17,6 +17,7 @@ import '../basic/platform.dart';
 import '../configs/daily_sign.dart';
 import '../configs/is_pro.dart';
 import 'components/badge.dart';
+import 'components/glass_ui.dart';
 import 'downloads_screen.dart';
 import 'favorites_screen.dart';
 
@@ -178,9 +179,15 @@ class _UserScreenState extends State<UserScreen>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final dark = Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    final glass = theme.extension<AppGlassTheme>();
     return Scaffold(
-      backgroundColor: dark ? const Color(0xFF0F1319) : null,
+      backgroundColor: glass?.enabled == true
+          ? Colors.transparent
+          : dark
+              ? const Color(0xFF0F1319)
+              : null,
       appBar: AppBar(
           title: Text(context.l10n.profile),
           titleTextStyle:
@@ -501,6 +508,8 @@ class _UserScreenState extends State<UserScreen>
   }
 
   Widget _buildCard() {
+    final glass = Theme.of(context).extension<AppGlassTheme>();
+    final glassEnabled = glass?.enabled == true;
     late Widget child;
     switch (loginStatus) {
       case LoginStatus.notSet:
@@ -534,39 +543,41 @@ class _UserScreenState extends State<UserScreen>
         );
         break;
     }
-    return Container(
+    return GlassSurface(
       key: const ValueKey('profile-account-card'),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: _cardColor,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Theme.of(context).brightness == Brightness.dark
-                ? const Color(0xFF183640)
-                : Theme.of(context)
+      borderRadius: BorderRadius.circular(21),
+      color: glassEnabled ? null : _cardColor,
+      gradient: glassEnabled
+          ? null
+          : LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Theme.of(context).brightness == Brightness.dark
+                    ? const Color(0xFF183640)
+                    : Theme.of(context)
+                        .colorScheme
+                        .primaryContainer
+                        .withValues(alpha: .42),
+                _cardColor,
+                Theme.of(context)
                     .colorScheme
-                    .primaryContainer
-                    .withValues(alpha: .42),
-            _cardColor,
-            Theme.of(context)
-                .colorScheme
-                .tertiaryContainer
-                .withValues(alpha: .16),
-          ],
-          stops: const [0, .58, 1],
-        ),
-        borderRadius: BorderRadius.circular(21),
-        border: Border.all(color: _cardBorderColor),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: .12),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
+                    .tertiaryContainer
+                    .withValues(alpha: .16),
+              ],
+              stops: const [0, .58, 1],
+            ),
+      border: glassEnabled ? null : Border.all(color: _cardBorderColor),
+      boxShadow: glassEnabled
+          ? null
+          : [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: .12),
+                blurRadius: 20,
+                offset: const Offset(0, 8),
+              ),
+            ],
       child: child,
     );
   }

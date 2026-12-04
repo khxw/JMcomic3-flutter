@@ -38,6 +38,7 @@ import '../configs/Authentication.dart';
 import '../configs/disable_recommend_content.dart';
 import 'about_screen.dart';
 import 'components/app_back_button.dart';
+import 'components/glass_ui.dart';
 import 'components/right_click_pop.dart';
 import 'doh_settings_screen.dart';
 import 'init_screen.dart';
@@ -164,6 +165,7 @@ class _SettingsState extends State<SettingsScreen> {
                   children: [
                     androidDisplayModeSetting(),
                     themeSetting(context),
+                    glassThemeSetting(context),
                     appLocaleSetting(context),
                     const Divider(height: 1),
                     ...fontSizeAdjustSettings(),
@@ -577,56 +579,52 @@ class _SettingsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    return Container(
-      key: sectionKey,
-      margin: const EdgeInsets.only(bottom: 12),
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerLow,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: GlassSurface(
+        key: sectionKey,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: scheme.outlineVariant.withValues(alpha: .5),
-        ),
-      ),
-      child: Theme(
-        data: theme.copyWith(dividerColor: Colors.transparent),
-        child: ExpansionTile(
-          initiallyExpanded: initiallyExpanded,
-          maintainState: false,
-          tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
-          childrenPadding: const EdgeInsets.only(bottom: 6),
-          expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-          shape: const Border(),
-          collapsedShape: const Border(),
-          leading: Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: scheme.primary.withValues(alpha: .1),
-              borderRadius: BorderRadius.circular(12),
+        child: Theme(
+          data: theme.copyWith(dividerColor: Colors.transparent),
+          child: ExpansionTile(
+            initiallyExpanded: initiallyExpanded,
+            maintainState: false,
+            tilePadding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
+            childrenPadding: const EdgeInsets.only(bottom: 6),
+            expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+            shape: const Border(),
+            collapsedShape: const Border(),
+            leading: Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: scheme.primary.withValues(alpha: .1),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(icon, color: scheme.primary, size: 20),
             ),
-            child: Icon(icon, color: scheme.primary, size: 20),
+            title: Text(
+              title,
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            subtitle: Text(
+              subtitle,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+            children: [
+              _SettingsExpandedPanel(
+                panelKey: panelKey,
+                children: children,
+              ),
+            ],
           ),
-          title: Text(
-            title,
-            style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          subtitle: Text(
-            subtitle,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: scheme.onSurfaceVariant,
-            ),
-          ),
-          children: [
-            _SettingsExpandedPanel(
-              panelKey: panelKey,
-              children: children,
-            ),
-          ],
         ),
       ),
     );
@@ -646,6 +644,7 @@ class _SettingsExpandedPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final glass = theme.extension<AppGlassTheme>();
     final titleStyle = theme.textTheme.bodyMedium?.copyWith(
       fontWeight: FontWeight.w600,
       height: 1.3,
@@ -676,17 +675,20 @@ class _SettingsExpandedPanel extends StatelessWidget {
               if (child is! Divider)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
-                  child: Material(
-                    color:
-                        scheme.surfaceContainerHighest.withValues(alpha: .32),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      side: BorderSide(
-                        color: scheme.outlineVariant.withValues(alpha: .48),
-                      ),
+                  child: GlassSurface(
+                    borderRadius: BorderRadius.circular(16),
+                    color: glass?.enabled == true
+                        ? null
+                        : scheme.surfaceContainerHighest.withValues(alpha: .32),
+                    border: glass?.enabled == true
+                        ? null
+                        : Border.all(
+                            color: scheme.outlineVariant.withValues(alpha: .48),
+                          ),
+                    child: Material(
+                      color: Colors.transparent,
+                      child: child,
                     ),
-                    clipBehavior: Clip.antiAlias,
-                    child: child,
                   ),
                 ),
           ],

@@ -20,7 +20,7 @@ identity allows the modified app and upstream JMComic3 to be installed together.
 
 ## Current release
 
-**v1.8.192+321** · Android ARM64 · API 24+
+**v1.8.193+322** · Android ARM64 · API 24+
 
 - [Latest GitHub Release](https://github.com/khxw/JMcomic3-flutter/releases/latest)
 - [Changelog](CHANGELOG.md)
@@ -30,7 +30,7 @@ identity allows the modified app and upstream JMComic3 to be installed together.
 
 | File | Purpose |
 | --- | --- |
-| `JMComic3-Mod-v1.8.192-arm64-v8a-release.apk` | Android ARM64 devices |
+| `JMComic3-Mod-v1.8.193-arm64-v8a-release.apk` | Android ARM64 devices |
 | `SHA256SUMS.txt` | APK integrity verification |
 
 This fork currently publishes only an **Android ARM64 APK**. ARM32, Windows,
@@ -89,6 +89,9 @@ Back up bookshelf, history, and download settings before upgrading.
 - Theme changes now switch colors immediately and use a lightweight background
   fade instead of rebuilding the whole route with interpolated ThemeData,
   reducing dropped frames during light/dark switching.
+- Added switchable frosted-glass interface materials: Standard, Soft Frost,
+  Ink Glass, Sea Salt Glass, and Midnight Glass. Ink Glass uses the reader info
+  bar's 8 px blur, translucent dark fill, and white hairline border.
 - Home category rails now load at most two requests concurrently, reducing
   connection contention during startup and fast scrolling.
 - Redesigned the About page so project links, app information, and the
@@ -134,13 +137,13 @@ Back up bookshelf, history, and download settings before upgrading.
 PowerShell verification:
 
 ```powershell
-Get-FileHash .\JMComic3-Mod-v1.8.192-arm64-v8a-release.apk -Algorithm SHA256
+Get-FileHash .\JMComic3-Mod-v1.8.193-arm64-v8a-release.apk -Algorithm SHA256
 ```
 
 Current APK SHA-256:
 
 ```text
-E5CEE9D7BCC163F49A5422D1D4F0F6AD5C207115E42C79A0768F60B98B4EAB62
+E2C9CF44702654875D6E1DE9241BA391E55D65CE99F81ECCDA1C2D529D61A249
 ```
 
 ## Build
