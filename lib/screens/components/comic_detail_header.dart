@@ -84,100 +84,117 @@ class _ComicDetailHeaderState extends State<ComicDetailHeader> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(
-                            alpha: dark ? .28 : .12,
-                          ),
-                          blurRadius: 20,
-                          offset: const Offset(0, 9),
-                        ),
-                      ],
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(13),
-                      child: JM3x4Cover(
-                        key: const Key('comic-detail-cover'),
-                        comicId: album.id,
-                        width: coverWidth,
-                        height: coverWidth * 4 / 3,
+              Container(
+                key: const Key('comic-detail-summary-card'),
+                decoration: BoxDecoration(
+                  color: scheme.surfaceContainerLow,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(
+                        alpha: dark ? .16 : .055,
                       ),
+                      blurRadius: 22,
+                      offset: const Offset(0, 9),
                     ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 3),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _ExpandableDetailText(
-                            textKey: const Key('comic-detail-title'),
-                            text: title,
-                            maxLines: 2,
-                            style: TextStyle(
-                              fontSize: compact ? 18 : 21,
-                              fontWeight: FontWeight.w800,
-                              height: 1.35,
-                              color: scheme.onSurface,
+                  ],
+                ),
+                padding: const EdgeInsets.all(11),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(
+                              alpha: dark ? .22 : .10,
                             ),
-                            expandKey: const Key('comic-detail-title-expand'),
-                            searchTitleWords: currentSearchTitleWords(),
-                            onSearch: widget.onSearch,
-                            onLongPress: () => confirmCopy(context, title),
+                            blurRadius: 18,
+                            offset: const Offset(0, 8),
                           ),
-                          if (published != null ||
-                              updated != null ||
-                              displayJmcode) ...[
-                            const SizedBox(height: 8),
-                            if (published != null)
-                              _DetailMeta(
-                                icon: Icons.calendar_today_outlined,
-                                text:
-                                    '${context.l10n.tr('发布', en: 'Published')} $published',
-                                style: metaStyle,
-                              ),
-                            if (updated != null || displayJmcode)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 3),
-                                child: Wrap(
-                                  spacing: 10,
-                                  runSpacing: 3,
-                                  crossAxisAlignment: WrapCrossAlignment.center,
-                                  children: [
-                                    if (updated != null)
-                                      _DetailMeta(
-                                        icon: Icons.schedule_outlined,
-                                        text:
-                                            '${context.l10n.tr('更新', en: 'Updated')} $updated',
-                                        style: metaStyle,
-                                      ),
-                                    if (displayJmcode) ...[
-                                      GestureDetector(
-                                        onLongPress: () => confirmCopy(
-                                            context, 'JM${album.id}'),
-                                        child: _DetailMeta(
-                                          icon: Icons.description_outlined,
-                                          text: 'JM${album.id}',
-                                          style: metaStyle,
-                                        ),
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                              ),
-                          ],
                         ],
                       ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(13),
+                        child: JM3x4Cover(
+                          key: const Key('comic-detail-cover'),
+                          comicId: album.id,
+                          width: coverWidth,
+                          height: coverWidth * 4 / 3,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 15),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _ExpandableDetailText(
+                              textKey: const Key('comic-detail-title'),
+                              text: title,
+                              maxLines: 2,
+                              style: TextStyle(
+                                fontSize: compact ? 18 : 21,
+                                fontWeight: FontWeight.w800,
+                                height: 1.35,
+                                color: scheme.onSurface,
+                              ),
+                              expandKey: const Key('comic-detail-title-expand'),
+                              searchTitleWords: currentSearchTitleWords(),
+                              onSearch: widget.onSearch,
+                              onLongPress: () => confirmCopy(context, title),
+                            ),
+                            if (published != null ||
+                                updated != null ||
+                                displayJmcode) ...[
+                              const SizedBox(height: 8),
+                              if (published != null)
+                                _DetailMeta(
+                                  icon: Icons.calendar_today_outlined,
+                                  text:
+                                      '${context.l10n.tr('发布', en: 'Published')} $published',
+                                  style: metaStyle,
+                                ),
+                              if (updated != null || displayJmcode)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 3),
+                                  child: Wrap(
+                                    spacing: 10,
+                                    runSpacing: 3,
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
+                                    children: [
+                                      if (updated != null)
+                                        _DetailMeta(
+                                          icon: Icons.schedule_outlined,
+                                          text:
+                                              '${context.l10n.tr('更新', en: 'Updated')} $updated',
+                                          style: metaStyle,
+                                        ),
+                                      if (displayJmcode)
+                                        GestureDetector(
+                                          onLongPress: () => confirmCopy(
+                                              context, 'JM${album.id}'),
+                                          child: _DetailMeta(
+                                            icon: Icons.description_outlined,
+                                            text: 'JM${album.id}',
+                                            style: metaStyle,
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               if (authors.isNotEmpty || works.isNotEmpty) ...[
                 const SizedBox(height: 16),

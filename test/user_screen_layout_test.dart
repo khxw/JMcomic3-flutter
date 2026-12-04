@@ -389,7 +389,7 @@ void main() {
             )
             .first,
       );
-      expect(profileDivider.color!.a, greaterThan(0));
+      expect(profileDivider.color!.a, greaterThan(.3));
       expect(tester.widget<Text>(find.text('baigeiyyds')).style!.fontSize, 19);
       expect(tester.widget<Text>(find.text('baigeiyyds')).style!.fontWeight,
           FontWeight.w500);

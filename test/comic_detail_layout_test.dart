@@ -698,9 +698,7 @@ void main() {
             reason: 'Tag $tag has a visible fill');
         expect(tester.widget<Text>(label).style!.color, isNot(visibleColor));
         final border = (material.shape! as RoundedRectangleBorder).side;
-        expect(border.style, BorderStyle.solid);
-        expect(border.width, inInclusiveRange(0.1, 1.0));
-        expect(border.color.a, greaterThan(0));
+        expect(border.style, BorderStyle.none);
       }
       expect(tagColors.length, greaterThan(1));
       for (final action in ['download', 'favorite', 'read']) {
@@ -995,8 +993,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets(
-      'detail restores the eleventh chapter from the chapter response',
+  testWidgets('detail restores the eleventh chapter from the chapter response',
       (tester) async {
     final truncated = List.generate(
       10,

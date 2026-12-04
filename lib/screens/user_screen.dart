@@ -766,7 +766,7 @@ class _UserScreenState extends State<UserScreen>
                       width: 1,
                       height: 36,
                       margin: const EdgeInsets.symmetric(horizontal: 10),
-                      color: colors.outlineVariant.withValues(alpha: .22),
+                      color: colors.outlineVariant.withValues(alpha: .38),
                     ),
                   Expanded(child: stats[index]),
                 ],
@@ -896,7 +896,7 @@ class _UserScreenState extends State<UserScreen>
       child: Divider(
         height: 1,
         color:
-            Theme.of(context).colorScheme.outlineVariant.withValues(alpha: .22),
+            Theme.of(context).colorScheme.outlineVariant.withValues(alpha: .38),
       ),
     );
   }
