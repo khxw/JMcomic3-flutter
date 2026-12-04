@@ -23,7 +23,7 @@ class _AppScreenState extends State<AppScreen>
   late final AnimationController _pageMotionController;
   late final Animation<double> _pageMotion;
   var _selectedIndex = 0;
-  var _transitionDirection = 1.0;
+  var _tabSwitchInFlight = false;
 
   @override
   void initState() {
@@ -66,15 +66,32 @@ class _AppScreenState extends State<AppScreen>
   }
 
   void _onItemTapped(int index) {
-    if (_selectedIndex == index) return;
-    setState(() {
-      _transitionDirection = index > _selectedIndex ? 1 : -1;
-      _selectedIndex = index;
-    });
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _pageMotionController.value = 1;
-    } else {
-      _pageMotionController.forward(from: 0);
+    if (_selectedIndex == index || _tabSwitchInFlight) return;
+    unawaited(_switchPage(index));
+  }
+
+  Future<void> _switchPage(int index) async {
+    _tabSwitchInFlight = true;
+    try {
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _pageMotionController.value = 1;
+        setState(() => _selectedIndex = index);
+        return;
+      }
+      await _pageMotionController.animateTo(
+        0,
+        duration: const Duration(milliseconds: 90),
+        curve: Curves.easeInCubic,
+      );
+      if (!mounted) return;
+      setState(() => _selectedIndex = index);
+      await _pageMotionController.animateTo(
+        1,
+        duration: const Duration(milliseconds: 120),
+        curve: Curves.easeOutCubic,
+      );
+    } finally {
+      _tabSwitchInFlight = false;
     }
   }
 
@@ -156,17 +173,10 @@ class _AppScreenState extends State<AppScreen>
       body: Stack(
         children: [
           Positioned.fill(
-            child: AnimatedBuilder(
+            child: FadeTransition(
               key: const ValueKey('app-page-motion'),
-              animation: _pageMotion,
+              opacity: _pageMotion,
               child: pages,
-              builder: (context, child) {
-                final remaining = 1 - _pageMotion.value;
-                return Transform.translate(
-                  offset: Offset(_transitionDirection * remaining * 6, 0),
-                  child: child,
-                );
-              },
             ),
           ),
           Positioned(

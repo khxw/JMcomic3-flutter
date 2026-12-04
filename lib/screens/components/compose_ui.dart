@@ -310,16 +310,7 @@ class ComposePageSwitcher extends StatelessWidget {
           parent: animation,
           curve: Curves.easeOutCubic,
         );
-        return FadeTransition(
-          opacity: curved,
-          child: SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(.018, 0),
-              end: Offset.zero,
-            ).animate(curved),
-            child: child,
-          ),
-        );
+        return FadeTransition(opacity: curved, child: child);
       },
       child: child,
     );
@@ -373,10 +364,10 @@ class ComposePageTransitionsBuilder extends PageTransitionsBuilder {
   const ComposePageTransitionsBuilder();
 
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 190);
+  Duration get transitionDuration => const Duration(milliseconds: 180);
 
   @override
-  Duration get reverseTransitionDuration => const Duration(milliseconds: 240);
+  Duration get reverseTransitionDuration => const Duration(milliseconds: 180);
 
   @override
   Widget buildTransitions<T>(
@@ -389,41 +380,31 @@ class ComposePageTransitionsBuilder extends PageTransitionsBuilder {
     if (MediaQuery.disableAnimationsOf(context)) return child;
     final covered = CurvedAnimation(
       parent: secondaryAnimation,
-      curve: Curves.easeOutCubic,
-      reverseCurve: Curves.easeInCubic,
+      curve: Curves.easeInOutCubic,
+      reverseCurve: Curves.easeInOutCubic,
     );
-    final coveredChild = SlideTransition(
-      position: Tween<Offset>(
-        begin: Offset.zero,
-        end: const Offset(-.018, 0),
-      ).animate(covered),
+    final coveredChild = FadeTransition(
+      opacity: ReverseAnimation(covered),
       child: child,
     );
     return DualTransitionBuilder(
       animation: animation,
       child: coveredChild,
       forwardBuilder: (context, animation, child) {
-        return SlideTransition(
-          position: Tween<Offset>(
-            begin: const Offset(.04, 0),
-            end: Offset.zero,
-          ).animate(CurvedAnimation(
+        return FadeTransition(
+          opacity: CurvedAnimation(
             parent: animation,
-            curve: Curves.easeOutCubic,
-          )),
+            curve: Curves.easeInOutCubic,
+          ),
           child: child,
         );
       },
       reverseBuilder: (context, animation, child) {
-        final exit = CurvedAnimation(
-          parent: animation,
-          curve: Curves.easeOutCubic,
-        );
-        return SlideTransition(
-          position: Tween<Offset>(
-            begin: Offset.zero,
-            end: const Offset(1, 0),
-          ).animate(exit),
+        return FadeTransition(
+          opacity: CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeInOutCubic,
+          ),
           child: child,
         );
       },

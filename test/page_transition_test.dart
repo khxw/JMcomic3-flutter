@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jmcomic3/screens/components/compose_ui.dart';
 
 void main() {
-  testWidgets('material page routes return with a smooth reverse animation',
+  testWidgets('material page routes crossfade without positional movement',
       (tester) async {
     final navigatorKey = GlobalKey<NavigatorState>();
 
@@ -22,6 +22,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('current page'), findsOneWidget);
+    expect(find.byType(SlideTransition), findsNothing);
 
     navigatorKey.currentState!.pop();
     await tester.pump();
@@ -30,11 +31,14 @@ void main() {
     expect(find.text('previous page'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 16));
-    final reverseOffsets = tester
-        .widgetList<SlideTransition>(find.byType(SlideTransition))
-        .map((transition) => transition.position.value.dx);
-    expect(reverseOffsets.any((offset) => offset > .08), isTrue);
-    expect(reverseOffsets.any((offset) => offset < -.002), isTrue);
+    final reverseOpacities = tester
+        .widgetList<FadeTransition>(find.byType(FadeTransition))
+        .map((transition) => transition.opacity.value);
+    expect(
+      reverseOpacities.any((opacity) => opacity > .01 && opacity < .99),
+      isTrue,
+    );
+    expect(find.byType(SlideTransition), findsNothing);
 
     await tester.pump(const Duration(milliseconds: 84));
     expect(find.text('current page'), findsOneWidget);

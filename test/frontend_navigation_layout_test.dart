@@ -515,6 +515,10 @@ void main() {
       findsOneWidget,
     );
     expect(
+      tester.widget(find.byKey(const ValueKey('app-page-motion'))),
+      isA<FadeTransition>(),
+    );
+    expect(
       tester
           .widget<AnimatedAlign>(
             find.byKey(const ValueKey('compose-navigation-indicator')),
