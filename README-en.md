@@ -83,18 +83,15 @@ Back up bookshelf, history, and download settings before upgrading.
   TLS errors, and HTTP status codes instead of showing a generic failure.
 - Added DoH with Off, Automatic system-DNS fallback, and DoH-only modes,
   supporting AliDNS, Tencent, Cloudflare, Google, and custom HTTPS services.
-- Login sessions now reuse the existing cookie first, automatically recover and
-  retry reader images, offer a sign-in action when recovery fails, and record
-  reader failures in the error-level runtime log.
-- Theme changes now switch colors immediately and use a lightweight background
-  fade instead of rebuilding the whole route with interpolated ThemeData,
-  reducing dropped frames during light/dark switching.
-- Improved home, bookshelf, and profile tab transitions by fading out the old
-  page before fading in the next, so both pages are never rendered together
-  and visual trails are eliminated.
-- Page loading uses a compact spinner only while data is actually loading;
-  navigation between already-loaded tabs does not replay the loading animation.
-- The home screen menu button now has a rounded background matching the search field.
+- Fixed unreadable content caused by expired login sessions; the app now
+  restores login and retries images automatically, with error-level runtime logs restored.
+- Improved light/dark theme switching with a lightweight background transition
+  to reduce dropped frames.
+- Removed decorative outlines throughout the app so pages, dialogs, and detail
+  views use borderless cards; the necessary profile-card dividers remain.
+- Added a card background to the comic detail information area.
+- Unified all page transitions with fades.
+- Added a rounded background matching the search field to the home menu button.
 - Home category rails now load at most two requests concurrently, reducing
   connection contention during startup and fast scrolling.
 - Redesigned the About page so project links, app information, and the
