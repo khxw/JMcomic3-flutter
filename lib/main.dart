@@ -4,6 +4,7 @@ import 'package:jmcomic3/configs/app_locale.dart';
 import 'package:jmcomic3/l10n/app_localizations.dart';
 import 'package:jmcomic3/screens/components/compose_ui.dart';
 import 'package:jmcomic3/screens/components/mouse_and_touch_scroll_behavior.dart';
+import 'package:jmcomic3/screens/components/theme_switch_veil.dart';
 import 'package:jmcomic3/screens/init_screen.dart';
 import 'basic/desktop.dart';
 import 'basic/log.dart';
@@ -53,6 +54,14 @@ class _JennyState extends State<Jenny> {
       darkTheme: darkTheme.copyWith(
         pageTransitionsTheme: composePageTransitions,
       ),
+      themeAnimationStyle: AnimationStyle.noAnimation,
+      builder: (context, child) {
+        final theme = Theme.of(context);
+        return ThemeSwitchVeil(
+          backgroundColor: theme.scaffoldBackgroundColor,
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
       locale: currentAppLocale,
       localizationsDelegates: const [
         AppLocalizations.delegate,
