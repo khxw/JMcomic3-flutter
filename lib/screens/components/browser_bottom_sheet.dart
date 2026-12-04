@@ -20,9 +20,24 @@ class BrowserBottomSheetAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return IconButton(
+      key: const ValueKey('home-browse-menu-button'),
       tooltip: context.l10n.tr('浏览设置', en: 'Browse settings'),
       onPressed: () => _displayBrowserBottomSheet(context),
+      style: IconButton.styleFrom(
+        backgroundColor: Color.alphaBlend(
+          scheme.primary.withValues(alpha: .035),
+          scheme.surfaceContainerHighest,
+        ),
+        fixedSize: const Size.square(42),
+        minimumSize: const Size.square(42),
+        padding: EdgeInsets.zero,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(15),
+        ),
+      ),
       icon: const Icon(Icons.menu_rounded),
     );
   }
