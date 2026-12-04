@@ -15,20 +15,6 @@ class ContentLoading extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.surfaceContainerHighest,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.hourglass_bottom_rounded,
-                size: 22,
-                color: theme.colorScheme.secondary,
-              ),
-            ),
-            const SizedBox(height: 12),
             Text(
               label ?? context.l10n.loading,
               textAlign: TextAlign.center,

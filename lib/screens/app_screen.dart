@@ -170,26 +170,28 @@ class _AppScreenState extends State<AppScreen>
                 for (var index = 0; index < screens.length; index++)
                   Positioned.fill(
                     key: ValueKey('app-page-layer-$index'),
-                    child: TickerMode(
-                      enabled: index == _selectedIndex,
-                      child: IgnorePointer(
-                        ignoring: index != _selectedIndex,
-                        child: ExcludeSemantics(
-                          excluding: index != _selectedIndex,
-                          child: FadeTransition(
-                            key: index == _selectedIndex
-                                ? const ValueKey('app-page-motion')
-                                : null,
-                            opacity: index == _selectedIndex
-                                ? advancesForward
-                                    ? _pageMotion
-                                    : kAlwaysCompleteAnimation
-                                : index == _previousIndex
-                                    ? advancesForward
-                                        ? kAlwaysCompleteAnimation
-                                        : ReverseAnimation(_pageMotion)
-                                    : kAlwaysDismissedAnimation,
-                            child: screens[index],
+                    child: Offstage(
+                      offstage:
+                          index != _selectedIndex && index != _previousIndex,
+                      child: TickerMode(
+                        enabled: index == _selectedIndex,
+                        child: IgnorePointer(
+                          ignoring: index != _selectedIndex,
+                          child: ExcludeSemantics(
+                            excluding: index != _selectedIndex,
+                            child: FadeTransition(
+                              key: index == _selectedIndex
+                                  ? const ValueKey('app-page-motion')
+                                  : null,
+                              opacity: index == _selectedIndex
+                                  ? advancesForward
+                                      ? _pageMotion
+                                      : kAlwaysCompleteAnimation
+                                  : advancesForward
+                                      ? kAlwaysCompleteAnimation
+                                      : ReverseAnimation(_pageMotion),
+                              child: screens[index],
+                            ),
                           ),
                         ),
                       ),

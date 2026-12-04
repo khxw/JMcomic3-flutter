@@ -20,7 +20,7 @@ identity allows the modified app and upstream JMComic3 to be installed together.
 
 ## Current release
 
-**v1.8.213+342** · Android ARM64 · API 24+
+**v1.8.214+343** · Android ARM64 · API 24+
 
 - [Latest GitHub Release](https://github.com/khxw/JMcomic3-flutter/releases/latest)
 - [Changelog](CHANGELOG.md)
@@ -30,7 +30,7 @@ identity allows the modified app and upstream JMComic3 to be installed together.
 
 | File | Purpose |
 | --- | --- |
-| `JMComic3-Mod-v1.8.213-arm64-v8a-release.apk` | Android ARM64 devices |
+| `JMComic3-Mod-v1.8.214-arm64-v8a-release.apk` | Android ARM64 devices |
 | `SHA256SUMS.txt` | APK integrity verification |
 
 This fork currently publishes only an **Android ARM64 APK**. ARM32, Windows,
@@ -89,9 +89,9 @@ Back up bookshelf, history, and download settings before upgrading.
 - Theme changes now switch colors immediately and use a lightweight background
   fade instead of rebuilding the whole route with interpolated ThemeData,
   reducing dropped frames during light/dark switching.
-- Improved home, bookshelf, and profile tab transitions with persistent page
-  instances, bookshelf preloading, and static loading placeholders instead of
-  circular animations, avoiding blank frames and flicker.
+- Improved home, bookshelf, and profile tab transitions by hiding inactive
+  pages after animation and removing the static loading icon, preventing
+  transparent layers from leaving visual trails.
 - Home category rails now load at most two requests concurrently, reducing
   connection contention during startup and fast scrolling.
 - Redesigned the About page so project links, app information, and the
@@ -137,13 +137,13 @@ Back up bookshelf, history, and download settings before upgrading.
 PowerShell verification:
 
 ```powershell
-Get-FileHash .\JMComic3-Mod-v1.8.213-arm64-v8a-release.apk -Algorithm SHA256
+Get-FileHash .\JMComic3-Mod-v1.8.214-arm64-v8a-release.apk -Algorithm SHA256
 ```
 
 Current APK SHA-256:
 
 ```text
-00FD5483BADBF0C12EF155E578FE06B9D47A077A5E825C6098760BB67E110D05
+4A0DD3D7719A893356CDF213D38842979BC13ED28B2A3340CD508853076441BD
 ```
 
 ## Build
