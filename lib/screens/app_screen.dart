@@ -83,11 +83,14 @@ class _AppScreenState extends State<AppScreen>
         });
         return;
       }
+      _pageMotionController
+        ..stop()
+        ..value = 0;
       setState(() {
         _previousIndex = previous;
         _selectedIndex = index;
       });
-      await _pageMotionController.forward(from: 0);
+      await _pageMotionController.forward();
     } finally {
       if (mounted) {
         setState(() => _previousIndex = null);
@@ -172,29 +175,22 @@ class _AppScreenState extends State<AppScreen>
                 for (final index in pageOrder)
                   Positioned.fill(
                     key: ValueKey('app-page-layer-$index'),
-                    child: Offstage(
-                      offstage:
-                          index != _selectedIndex && index != _previousIndex,
-                      child: TickerMode(
-                        enabled:
-                            index == _selectedIndex || index == _previousIndex,
-                        child: IgnorePointer(
-                          ignoring: index != _selectedIndex,
-                          child: ExcludeSemantics(
-                            excluding: index != _selectedIndex,
-                            child: FadeTransition(
-                              key: index == _selectedIndex
-                                  ? const ValueKey('app-page-motion')
-                                  : index == _previousIndex
-                                      ? const ValueKey('app-page-fade-out')
-                                      : null,
-                              opacity: index == _selectedIndex
-                                  ? _pageMotion
-                                  : index == _previousIndex
-                                      ? ReverseAnimation(_pageMotion)
-                                      : kAlwaysCompleteAnimation,
-                              child: RepaintBoundary(child: screens[index]),
-                            ),
+                    child: TickerMode(
+                      enabled: index == _selectedIndex,
+                      child: IgnorePointer(
+                        ignoring: index != _selectedIndex,
+                        child: ExcludeSemantics(
+                          excluding: index != _selectedIndex,
+                          child: FadeTransition(
+                            key: index == _selectedIndex
+                                ? const ValueKey('app-page-motion')
+                                : null,
+                            opacity: index == _selectedIndex
+                                ? _pageMotion
+                                : index == _previousIndex
+                                    ? kAlwaysCompleteAnimation
+                                    : kAlwaysDismissedAnimation,
+                            child: RepaintBoundary(child: screens[index]),
                           ),
                         ),
                       ),
