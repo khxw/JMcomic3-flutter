@@ -371,13 +371,12 @@ class _UserScreenState extends State<UserScreen>
     final colors = theme.colorScheme;
     return Material(
       key: key,
-      color: colors.surfaceContainerLow,
+      color: colors.surfaceContainerHigh,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: BorderSide(
-          color: colors.outlineVariant.withValues(alpha: .48),
-        ),
       ),
+      elevation: 2,
+      shadowColor: Colors.black.withValues(alpha: .14),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -972,11 +971,12 @@ class _UserScreenState extends State<UserScreen>
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     return Material(
-      color: colors.surfaceContainerLow,
+      color: colors.surfaceContainerHigh,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: colors.outlineVariant.withValues(alpha: .6)),
       ),
+      elevation: 2,
+      shadowColor: Colors.black.withValues(alpha: .14),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,

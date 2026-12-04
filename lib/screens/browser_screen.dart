@@ -276,13 +276,16 @@ class _CompactSearchEntry extends StatelessWidget {
         child: Ink(
           height: 42,
           decoration: BoxDecoration(
-            color: scheme.surface.withValues(alpha: .92),
+            color: Color.alphaBlend(
+              scheme.primary.withValues(alpha: .035),
+              scheme.surfaceContainerHighest,
+            ),
             borderRadius: BorderRadius.circular(18),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: .065),
-                blurRadius: 22,
-                offset: const Offset(0, 8),
+                color: Colors.black.withValues(alpha: .10),
+                blurRadius: 24,
+                offset: const Offset(0, 9),
               ),
             ],
           ),

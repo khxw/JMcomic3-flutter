@@ -358,11 +358,15 @@ class _ShelfSectionSwitcher extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerLow,
+        color: scheme.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(15),
-        border: Border.all(
-          color: scheme.outlineVariant.withValues(alpha: .45),
-        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: .08),
+            blurRadius: 14,
+            offset: const Offset(0, 5),
+          ),
+        ],
       ),
       child: Row(
         children: [
@@ -561,10 +565,9 @@ class _ShelfFolderCardState extends State<_ShelfFolderCard> {
                 color: background,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
-                  side: BorderSide(
-                    color: accent.withValues(alpha: .16),
-                  ),
                 ),
+                elevation: 1,
+                shadowColor: Colors.black.withValues(alpha: .12),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
                   borderRadius: BorderRadius.circular(16),

@@ -20,7 +20,7 @@ identity allows the modified app and upstream JMComic3 to be installed together.
 
 ## Current release
 
-**v1.8.194+323** · Android ARM64 · API 24+
+**v1.8.195+324** · Android ARM64 · API 24+
 
 - [Latest GitHub Release](https://github.com/khxw/JMcomic3-flutter/releases/latest)
 - [Changelog](CHANGELOG.md)
@@ -30,7 +30,7 @@ identity allows the modified app and upstream JMComic3 to be installed together.
 
 | File | Purpose |
 | --- | --- |
-| `JMComic3-Mod-v1.8.194-arm64-v8a-release.apk` | Android ARM64 devices |
+| `JMComic3-Mod-v1.8.195-arm64-v8a-release.apk` | Android ARM64 devices |
 | `SHA256SUMS.txt` | APK integrity verification |
 
 This fork currently publishes only an **Android ARM64 APK**. ARM32, Windows,
@@ -89,9 +89,9 @@ Back up bookshelf, history, and download settings before upgrading.
 - Theme changes now switch colors immediately and use a lightweight background
   fade instead of rebuilding the whole route with interpolated ThemeData,
   reducing dropped frames during light/dark switching.
-- The existing layout now uses consistent borderless hierarchy: search fields,
-  content cards, settings cards, and bottom navigation rely on tonal surfaces
-  and light shadows instead of visible outlines.
+- Removed remaining outlines from profile and bookshelf cards, and increased
+  surface contrast and light shadows for search fields and bottom navigation
+  in both light and dark themes.
 - Home category rails now load at most two requests concurrently, reducing
   connection contention during startup and fast scrolling.
 - Redesigned the About page so project links, app information, and the
@@ -137,13 +137,13 @@ Back up bookshelf, history, and download settings before upgrading.
 PowerShell verification:
 
 ```powershell
-Get-FileHash .\JMComic3-Mod-v1.8.194-arm64-v8a-release.apk -Algorithm SHA256
+Get-FileHash .\JMComic3-Mod-v1.8.195-arm64-v8a-release.apk -Algorithm SHA256
 ```
 
 Current APK SHA-256:
 
 ```text
-46B4673DF429F47CFBB16FDCF038FEA2D34AC4E16B78C58AC972BC8FBCB91538
+F3C5207DA6900A27073FE4FC1E494C2A85A839C60F8EB28192141C0D96D62052
 ```
 
 ## Build

@@ -63,7 +63,10 @@ class ComposeFloatingNavigationBar extends StatelessWidget {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 560),
                 child: Material(
-                  color: scheme.surface.withValues(alpha: .97),
+                  color: Color.alphaBlend(
+                    scheme.primary.withValues(alpha: .07),
+                    scheme.surfaceContainerHigh,
+                  ),
                   surfaceTintColor: Colors.transparent,
                   elevation: 12,
                   shadowColor: Colors.black.withValues(alpha: .22),
@@ -155,8 +158,9 @@ class _ComposeNavigationItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final foreground =
-        selected ? scheme.onPrimaryContainer : scheme.onSurfaceVariant;
+    final foreground = selected
+        ? scheme.onPrimaryContainer
+        : scheme.onSurface.withValues(alpha: .74);
 
     return Semantics(
       selected: selected,
