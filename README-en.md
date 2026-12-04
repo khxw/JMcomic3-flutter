@@ -20,7 +20,7 @@ identity allows the modified app and upstream JMComic3 to be installed together.
 
 ## Current release
 
-**v1.8.200+329** · Android ARM64 · API 24+
+**v1.8.201+330** · Android ARM64 · API 24+
 
 - [Latest GitHub Release](https://github.com/khxw/JMcomic3-flutter/releases/latest)
 - [Changelog](CHANGELOG.md)
@@ -30,7 +30,7 @@ identity allows the modified app and upstream JMComic3 to be installed together.
 
 | File | Purpose |
 | --- | --- |
-| `JMComic3-Mod-v1.8.200-arm64-v8a-release.apk` | Android ARM64 devices |
+| `JMComic3-Mod-v1.8.201-arm64-v8a-release.apk` | Android ARM64 devices |
 | `SHA256SUMS.txt` | APK integrity verification |
 
 This fork currently publishes only an **Android ARM64 APK**. ARM32, Windows,
@@ -89,8 +89,9 @@ Back up bookshelf, history, and download settings before upgrading.
 - Theme changes now switch colors immediately and use a lightweight background
   fade instead of rebuilding the whole route with interpolated ThemeData,
   reducing dropped frames during light/dark switching.
-- Unified page transitions with fades and fixed a launch black screen caused by
-  the initial route being trapped in a transparent transition layer.
+- Page transitions use fades, and the home, bookshelf, and profile tabs now
+  crossfade simultaneously so the outgoing page fades out while the incoming
+  page fades in.
 - Home category rails now load at most two requests concurrently, reducing
   connection contention during startup and fast scrolling.
 - Redesigned the About page so project links, app information, and the
@@ -136,13 +137,13 @@ Back up bookshelf, history, and download settings before upgrading.
 PowerShell verification:
 
 ```powershell
-Get-FileHash .\JMComic3-Mod-v1.8.200-arm64-v8a-release.apk -Algorithm SHA256
+Get-FileHash .\JMComic3-Mod-v1.8.201-arm64-v8a-release.apk -Algorithm SHA256
 ```
 
 Current APK SHA-256:
 
 ```text
-3CA2C4CD0BCF22CDEA8B49B89F499610E118283C9183501D340FB6D20F253A39
+30F6725E38F87BF8CD411E66C46DD234E836ECAEBEED4E555D8028F5FDDE9F11
 ```
 
 ## Build

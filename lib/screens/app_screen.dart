@@ -23,6 +23,7 @@ class _AppScreenState extends State<AppScreen>
   late final AnimationController _pageMotionController;
   late final Animation<double> _pageMotion;
   var _selectedIndex = 0;
+  int? _previousIndex;
   var _tabSwitchInFlight = false;
 
   @override
@@ -31,12 +32,12 @@ class _AppScreenState extends State<AppScreen>
     WidgetsBinding.instance.addObserver(this);
     _pageMotionController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 150),
+      duration: const Duration(milliseconds: 180),
       value: 1,
     );
     _pageMotion = CurvedAnimation(
       parent: _pageMotionController,
-      curve: Curves.easeOutQuart,
+      curve: Curves.easeInOutCubic,
     );
     Future<void>.delayed(Duration.zero, () async {
       if (!mounted) return;
@@ -72,25 +73,25 @@ class _AppScreenState extends State<AppScreen>
 
   Future<void> _switchPage(int index) async {
     _tabSwitchInFlight = true;
+    final previous = _selectedIndex;
     try {
       if (MediaQuery.disableAnimationsOf(context)) {
         _pageMotionController.value = 1;
-        setState(() => _selectedIndex = index);
+        setState(() {
+          _selectedIndex = index;
+          _previousIndex = null;
+        });
         return;
       }
-      await _pageMotionController.animateTo(
-        0,
-        duration: const Duration(milliseconds: 90),
-        curve: Curves.easeInCubic,
-      );
-      if (!mounted) return;
-      setState(() => _selectedIndex = index);
-      await _pageMotionController.animateTo(
-        1,
-        duration: const Duration(milliseconds: 120),
-        curve: Curves.easeOutCubic,
-      );
+      setState(() {
+        _previousIndex = previous;
+        _selectedIndex = index;
+      });
+      await _pageMotionController.forward(from: 0);
     } finally {
+      if (mounted) {
+        setState(() => _previousIndex = null);
+      }
       _tabSwitchInFlight = false;
     }
   }
@@ -155,17 +156,8 @@ class _AppScreenState extends State<AppScreen>
     final media = MediaQuery.of(context);
     final keyboardVisible = media.viewInsets.bottom > 0;
     final screens = _screens();
-    final pages = IndexedStack(
-      key: const ValueKey('app-pages'),
-      index: _selectedIndex,
-      children: [
-        for (var index = 0; index < screens.length; index++)
-          TickerMode(
-            enabled: index == _selectedIndex,
-            child: RepaintBoundary(child: screens[index]),
-          ),
-      ],
-    );
+    final pageOrder = List<int>.generate(screens.length, (index) => index)
+      ..sort((a, b) => _pageLayerRank(a).compareTo(_pageLayerRank(b)));
 
     return Scaffold(
       extendBody: true,
@@ -173,10 +165,42 @@ class _AppScreenState extends State<AppScreen>
       body: Stack(
         children: [
           Positioned.fill(
-            child: FadeTransition(
-              key: const ValueKey('app-page-motion'),
-              opacity: _pageMotion,
-              child: pages,
+            child: Stack(
+              key: const ValueKey('app-pages'),
+              fit: StackFit.expand,
+              children: [
+                for (final index in pageOrder)
+                  Positioned.fill(
+                    key: ValueKey('app-page-layer-$index'),
+                    child: Offstage(
+                      offstage:
+                          index != _selectedIndex && index != _previousIndex,
+                      child: TickerMode(
+                        enabled:
+                            index == _selectedIndex || index == _previousIndex,
+                        child: IgnorePointer(
+                          ignoring: index != _selectedIndex,
+                          child: ExcludeSemantics(
+                            excluding: index != _selectedIndex,
+                            child: FadeTransition(
+                              key: index == _selectedIndex
+                                  ? const ValueKey('app-page-motion')
+                                  : index == _previousIndex
+                                      ? const ValueKey('app-page-fade-out')
+                                      : null,
+                              opacity: index == _selectedIndex
+                                  ? _pageMotion
+                                  : index == _previousIndex
+                                      ? ReverseAnimation(_pageMotion)
+                                      : kAlwaysCompleteAnimation,
+                              child: RepaintBoundary(child: screens[index]),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
           Positioned(
@@ -194,5 +218,11 @@ class _AppScreenState extends State<AppScreen>
         ],
       ),
     );
+  }
+
+  int _pageLayerRank(int index) {
+    if (index == _selectedIndex) return 2;
+    if (index == _previousIndex) return 1;
+    return 0;
   }
 }
