@@ -20,25 +20,25 @@ class AppScreen extends StatefulWidget {
 
 class _AppScreenState extends State<AppScreen>
     with TickerProviderStateMixin, WidgetsBindingObserver {
-  late AnimationController _pageMotionController;
-  late Animation<double> _pageMotion;
+  static const _pageFadeDuration = Duration(milliseconds: 110);
+
+  late AnimationController _pageFadeController;
+  late Animation<double> _pageFade;
   late final List<Widget> _pages;
   var _selectedIndex = 0;
-  int? _previousIndex;
   var _tabSwitchInFlight = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _pageMotionController = AnimationController(
+    _pageFadeController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 180),
+      duration: _pageFadeDuration,
       value: 1,
     );
-    _pageMotion = CurvedAnimation(
-      parent: _pageMotionController,
-      curve: Curves.easeInOutCubic,
+    _pageFade = _pageFadeController.drive<double>(
+      CurveTween(curve: Curves.easeInOutCubic),
     );
     _pages = [
       _BottomNavigationInset(
@@ -59,7 +59,7 @@ class _AppScreenState extends State<AppScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     versionEvent.unsubscribe(_versionSub);
-    _pageMotionController.dispose();
+    _pageFadeController.dispose();
     super.dispose();
   }
 
@@ -81,40 +81,39 @@ class _AppScreenState extends State<AppScreen>
 
   Future<void> _switchPage(int index) async {
     _tabSwitchInFlight = true;
-    final previous = _selectedIndex;
+    final outgoingController = _pageFadeController;
     try {
       if (MediaQuery.disableAnimationsOf(context)) {
-        _pageMotionController.value = 1;
+        _pageFadeController.value = 1;
         setState(() {
           _selectedIndex = index;
-          _previousIndex = null;
         });
         return;
       }
-      final previousController = _pageMotionController;
-      final nextController = AnimationController(
+
+      // Complete the outgoing fade before exposing the next page. A crossfade
+      // renders both page trees at once and leaves their contents visually
+      // superimposed while the incoming page is translucent.
+      await outgoingController.reverse(from: 1);
+      if (!mounted) return;
+
+      final incomingController = AnimationController(
         vsync: this,
-        duration: const Duration(milliseconds: 180),
+        duration: _pageFadeDuration,
       );
-      final nextMotion = CurvedAnimation(
-        parent: nextController,
-        curve: Curves.easeInOutCubic,
+      final incomingFade = incomingController.drive<double>(
+        CurveTween(curve: Curves.easeInOutCubic),
       );
       setState(() {
-        _previousIndex = previous;
         _selectedIndex = index;
-        _pageMotionController = nextController;
-        _pageMotion = nextMotion;
+        _pageFadeController = incomingController;
+        _pageFade = incomingFade;
       });
+      outgoingController.dispose();
       await WidgetsBinding.instance.endOfFrame;
-      await WidgetsBinding.instance.endOfFrame;
-      previousController.dispose();
       if (!mounted) return;
-      await _pageMotionController.forward();
+      await incomingController.forward();
     } finally {
-      if (mounted) {
-        setState(() => _previousIndex = null);
-      }
       _tabSwitchInFlight = false;
     }
   }
@@ -153,9 +152,6 @@ class _AppScreenState extends State<AppScreen>
     final media = MediaQuery.of(context);
     final keyboardVisible = media.viewInsets.bottom > 0;
     final screens = _pages;
-    final previousIndex = _previousIndex;
-    final advancesForward =
-        previousIndex == null || _selectedIndex > previousIndex;
 
     return Scaffold(
       extendBody: true,
@@ -171,8 +167,7 @@ class _AppScreenState extends State<AppScreen>
                   Positioned.fill(
                     key: ValueKey('app-page-layer-$index'),
                     child: Offstage(
-                      offstage:
-                          index != _selectedIndex && index != _previousIndex,
+                      offstage: index != _selectedIndex,
                       child: TickerMode(
                         enabled: index == _selectedIndex,
                         child: IgnorePointer(
@@ -180,16 +175,8 @@ class _AppScreenState extends State<AppScreen>
                           child: ExcludeSemantics(
                             excluding: index != _selectedIndex,
                             child: FadeTransition(
-                              key: index == _selectedIndex
-                                  ? const ValueKey('app-page-motion')
-                                  : null,
-                              opacity: index == _selectedIndex
-                                  ? advancesForward
-                                      ? _pageMotion
-                                      : kAlwaysCompleteAnimation
-                                  : advancesForward
-                                      ? kAlwaysCompleteAnimation
-                                      : ReverseAnimation(_pageMotion),
+                              key: const ValueKey('app-page-fade'),
+                              opacity: _pageFade,
                               child: screens[index],
                             ),
                           ),
