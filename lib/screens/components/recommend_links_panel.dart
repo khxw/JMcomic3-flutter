@@ -83,9 +83,6 @@ class _RecommendLinksPanelState extends State<RecommendLinksPanel> {
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: scheme.outlineVariant.withValues(alpha: .48),
-        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

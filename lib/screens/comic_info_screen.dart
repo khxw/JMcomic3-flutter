@@ -497,9 +497,6 @@ class _ComicInfoScreenState extends State<ComicInfoScreen> {
             decoration: BoxDecoration(
               color: scheme.surfaceContainerLow,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: scheme.outlineVariant.withValues(alpha: .35),
-              ),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -620,9 +617,6 @@ class _ComicInfoScreenState extends State<ComicInfoScreen> {
             decoration: BoxDecoration(
               color: scheme.surfaceContainerHigh,
               borderRadius: BorderRadius.circular(21),
-              border: Border.all(
-                color: scheme.outlineVariant.withValues(alpha: .48),
-              ),
             ),
             child: Row(children: [
               _action(
@@ -904,9 +898,6 @@ class _ComicDetailDirectoryState extends State<_ComicDetailDirectory> {
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: scheme.outlineVariant.withValues(alpha: .42),
-        ),
       ),
       child: SizedBox(
         height: tabHeight,
@@ -1022,7 +1013,6 @@ class _ContinueReadingCard extends StatelessWidget {
       color: scheme.primary.withValues(alpha: .09),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: scheme.primary.withValues(alpha: .18)),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(

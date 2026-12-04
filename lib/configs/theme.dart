@@ -14,11 +14,17 @@ const _seedColor = Color(0xFFECEFF2);
 final ColorScheme _lightColorScheme = ColorScheme.fromSeed(
   seedColor: _seedColor,
   brightness: Brightness.light,
+).copyWith(
+  outline: Colors.transparent,
+  outlineVariant: Colors.transparent,
 );
 
 final ColorScheme _darkColorScheme = ColorScheme.fromSeed(
   seedColor: _seedColor,
   brightness: Brightness.dark,
+).copyWith(
+  outline: Colors.transparent,
+  outlineVariant: Colors.transparent,
 );
 
 final ThemeData _lightTheme =

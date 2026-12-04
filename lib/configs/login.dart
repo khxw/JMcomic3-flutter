@@ -775,9 +775,6 @@ class _LoginDialogState extends State<_LoginDialog>
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(26),
-          side: BorderSide(
-            color: scheme.outlineVariant.withValues(alpha: .55),
-          ),
         ),
         child: TweenAnimationBuilder<double>(
           tween: Tween(

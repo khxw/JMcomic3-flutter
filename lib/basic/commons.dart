@@ -48,9 +48,6 @@ void showAppPrompt(
         decoration: BoxDecoration(
           color: scheme.surfaceContainerHigh.withValues(alpha: .98),
           borderRadius: BorderRadius.circular(17),
-          border: Border.all(
-            color: scheme.outlineVariant.withValues(alpha: .72),
-          ),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: .2),

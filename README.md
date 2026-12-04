@@ -10,7 +10,7 @@ JMComic3 并存安装。
 
 ## 当前版本
 
-**v1.8.195+324** · Android ARM64 · API 24+
+**v1.8.196+325** · Android ARM64 · API 24+
 
 - 最新发布：[GitHub Releases](https://github.com/khxw/JMcomic3-flutter/releases/latest)
 - 完整更新记录：[CHANGELOG.md](https://github.com/khxw/JMcomic3-flutter/blob/main/CHANGELOG.md)
@@ -20,7 +20,7 @@ JMComic3 并存安装。
 
 | 文件 | 用途 |
 | --- | --- |
-| `JMComic3-Mod-v1.8.195-arm64-v8a-release.apk` | 适用于支持 ARM64 的 Android 设备 |
+| `JMComic3-Mod-v1.8.196-arm64-v8a-release.apk` | 适用于支持 ARM64 的 Android 设备 |
 | `SHA256SUMS.txt` | 校验 APK 文件完整性 |
 
 当前 Fork 只发布 **Android ARM64 APK**。本仓库没有为这个修改版提供 ARM32、
@@ -61,7 +61,7 @@ Windows 或 AAB 安装包。
 - 新增 DoH：支持关闭、自动回退系统 DNS 和仅 DoH 三种模式，可使用阿里、腾讯、Cloudflare、Google 或自定义 HTTPS 服务。
 - 登录会话优先复用现有 Cookie；阅读中会话失效时自动恢复登录并重试图片，无法恢复时提供重新登录入口，并补充错误级运行日志。
 - 优化亮暗主题切换：主题颜色立即切换，并以轻量背景淡出替代整页逐帧重建，降低切换时的掉帧感。
-- 移除个人中心和书架残留描边，并提高搜索框、底部导航在浅色与深色页面上的表面色差和轻阴影，让入口更明显。
+- 全面清理页面、提示条、弹窗、项目链接和漫画详情中的装饰性描边，并移除底部导航后的阴影遮罩。
 - 首页分类栏目最多同时加载 2 个请求，减少启动和快速滚动时的连接争抢。
 - 重做关于页分区卡片布局，项目链接、应用信息和非官方声明使用独立分区卡片。
 - 放大开源许可页的完整应用图标，解决图标内部字母过小的问题。
@@ -94,13 +94,13 @@ Windows 或 AAB 安装包。
 Windows PowerShell 校验示例：
 
 ```powershell
-Get-FileHash .\JMComic3-Mod-v1.8.195-arm64-v8a-release.apk -Algorithm SHA256
+Get-FileHash .\JMComic3-Mod-v1.8.196-arm64-v8a-release.apk -Algorithm SHA256
 ```
 
 当前 APK SHA-256：
 
 ```text
-F3C5207DA6900A27073FE4FC1E494C2A85A839C60F8EB28192141C0D96D62052
+A47E83438942601D238250D19ED0CC2E6B89D869611440EFE45225A4B238C1F1
 ```
 
 ## 构建

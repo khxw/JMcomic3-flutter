@@ -68,8 +68,8 @@ class ComposeFloatingNavigationBar extends StatelessWidget {
                     scheme.surfaceContainerHigh,
                   ),
                   surfaceTintColor: Colors.transparent,
-                  elevation: 12,
-                  shadowColor: Colors.black.withValues(alpha: .22),
+                  elevation: 0,
+                  shadowColor: Colors.transparent,
                   borderRadius: BorderRadius.circular(30),
                   clipBehavior: Clip.antiAlias,
                   child: Padding(

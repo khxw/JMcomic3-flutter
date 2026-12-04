@@ -724,9 +724,6 @@ class _UpdateDownloadDialog extends StatelessWidget {
           surfaceTintColor: Colors.transparent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(24),
-            side: BorderSide(
-              color: scheme.outlineVariant.withValues(alpha: .42),
-            ),
           ),
           clipBehavior: Clip.antiAlias,
           child: ConstrainedBox(
@@ -1724,9 +1721,6 @@ class _UpdatePromptDialog extends StatelessWidget {
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(26),
-          side: BorderSide(
-            color: scheme.outlineVariant.withValues(alpha: .4),
-          ),
         ),
         clipBehavior: Clip.antiAlias,
         child: ConstrainedBox(
