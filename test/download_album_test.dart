@@ -1042,9 +1042,6 @@ void main() {
     expect(normalizeThemeCode(jsonEncode(' DARK ')), '2');
     expect(normalizeThemeCode(jsonEncode(jsonEncode('light'))), '1');
     expect(normalizeThemeCode('bad-theme'), '0');
-    expect(normalizeGlassThemeCode(jsonEncode(' INK ')), '2');
-    expect(normalizeGlassThemeCode('sea-salt'), '3');
-    expect(normalizeGlassThemeCode('bad-glass-theme'), '0');
   });
 
   test('string property parser unwraps only JSON string layers', () {

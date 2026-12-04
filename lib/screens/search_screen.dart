@@ -8,7 +8,6 @@ import 'package:jmcomic3/l10n/app_localizations.dart';
 import 'package:jmcomic3/screens/components/comic_floating_search_bar.dart';
 import 'package:jmcomic3/screens/components/comic_pager.dart';
 import 'package:jmcomic3/screens/components/compose_ui.dart';
-import 'package:jmcomic3/screens/components/glass_ui.dart';
 import 'package:jmcomic3/screens/image_search_screen.dart';
 
 import 'components/browser_bottom_sheet.dart';
@@ -194,9 +193,7 @@ class _SearchScreenState extends State<SearchScreen>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final glass = theme.extension<AppGlassTheme>();
+    final scheme = Theme.of(context).colorScheme;
     final showingResults = _query.isNotEmpty;
     return PopScope(
       canPop: !showingResults,
@@ -207,8 +204,7 @@ class _SearchScreenState extends State<SearchScreen>
       },
       child: Scaffold(
         key: const ValueKey('compose-search-page'),
-        backgroundColor:
-            glass?.enabled == true ? Colors.transparent : scheme.surface,
+        backgroundColor: scheme.surface,
         body: SafeArea(
           bottom: false,
           child: Center(

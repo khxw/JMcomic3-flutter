@@ -13,7 +13,6 @@ import 'package:jmcomic3/screens/components/comic_floating_search_bar.dart'
     show blockStore;
 import 'package:jmcomic3/screens/components/compose_ui.dart';
 import 'package:jmcomic3/screens/components/content_builder.dart';
-import 'package:jmcomic3/screens/components/glass_ui.dart';
 import 'package:jmcomic3/screens/components/home_rail_request_scheduler.dart';
 import 'package:jmcomic3/screens/components/images.dart';
 import 'package:jmcomic3/screens/week_screen.dart';
@@ -89,25 +88,23 @@ class _BrowserScreenState extends State<BrowserScreen>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final theme = Theme.of(context);
-    final glass = theme.extension<AppGlassTheme>();
     return Scaffold(
       key: const ValueKey('compose-browse-page'),
       backgroundColor: Colors.transparent,
       body: DecoratedBox(
-        decoration: glass?.enabled == true
-            ? const BoxDecoration()
-            : BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    theme.colorScheme.surface,
-                    theme.colorScheme.surfaceContainerLow
-                        .withValues(alpha: .55),
-                  ],
-                ),
-              ),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Theme.of(context).colorScheme.surface,
+              Theme.of(context)
+                  .colorScheme
+                  .surfaceContainerLow
+                  .withValues(alpha: .55),
+            ],
+          ),
+        ),
         child: Stack(
           children: [
             Positioned.fill(
@@ -268,54 +265,47 @@ class _CompactSearchEntry extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final glassEnabled = theme.extension<AppGlassTheme>()?.enabled == true;
-    return GlassSurface(
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: Colors.transparent,
       borderRadius: BorderRadius.circular(18),
-      color: glassEnabled ? null : scheme.surface.withValues(alpha: .84),
-      border: glassEnabled
-          ? null
-          : Border.all(
-              color: scheme.outlineVariant.withValues(alpha: .52),
-            ),
-      boxShadow: glassEnabled
-          ? null
-          : [
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: const ValueKey('home-search-entry'),
+        onTap: onTap,
+        child: Ink(
+          height: 42,
+          decoration: BoxDecoration(
+            color: scheme.surface.withValues(alpha: .92),
+            borderRadius: BorderRadius.circular(18),
+            boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: .045),
-                blurRadius: 20,
-                offset: const Offset(0, 7),
+                color: Colors.black.withValues(alpha: .065),
+                blurRadius: 22,
+                offset: const Offset(0, 8),
               ),
             ],
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          key: const ValueKey('home-search-entry'),
-          onTap: onTap,
-          child: SizedBox(
-            height: 42,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 13),
-              child: Row(
-                children: [
-                  Icon(Icons.search_rounded, size: 19, color: scheme.primary),
-                  const SizedBox(width: 9),
-                  Expanded(
-                    child: Text(
-                      context.l10n.tr(
-                        '搜索漫画、作者或关键词',
-                        en: 'Search comics, authors or keywords',
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 13),
+            child: Row(
+              children: [
+                Icon(Icons.search_rounded, size: 19, color: scheme.primary),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: Text(
+                    context.l10n.tr(
+                      '搜索漫画、作者或关键词',
+                      en: 'Search comics, authors or keywords',
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
@@ -579,9 +569,8 @@ class _HeroBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: .15),
+        color: Colors.white.withValues(alpha: .18),
         borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: Colors.white.withValues(alpha: .28)),
       ),
       child: Text(
         label,
@@ -954,9 +943,6 @@ class _WeeklyFloatingTab extends StatelessWidget {
           height: 38,
           decoration: BoxDecoration(
             color: scheme.primaryContainer.withValues(alpha: .94),
-            border: Border.all(
-              color: scheme.primary.withValues(alpha: .16),
-            ),
             borderRadius: const BorderRadius.only(
               topLeft: Radius.circular(16),
               topRight: Radius.circular(16),

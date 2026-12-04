@@ -3,7 +3,6 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:jmcomic3/configs/app_locale.dart';
 import 'package:jmcomic3/l10n/app_localizations.dart';
 import 'package:jmcomic3/screens/components/compose_ui.dart';
-import 'package:jmcomic3/screens/components/glass_ui.dart';
 import 'package:jmcomic3/screens/components/mouse_and_touch_scroll_behavior.dart';
 import 'package:jmcomic3/screens/components/theme_switch_veil.dart';
 import 'package:jmcomic3/screens/init_screen.dart';
@@ -58,12 +57,9 @@ class _JennyState extends State<Jenny> {
       themeAnimationStyle: AnimationStyle.noAnimation,
       builder: (context, child) {
         final theme = Theme.of(context);
-        final glass = theme.extension<AppGlassTheme>();
-        return GlassThemeBackdrop(
-          child: ThemeSwitchVeil(
-            backgroundColor: glass?.baseColor ?? theme.scaffoldBackgroundColor,
-            child: child ?? const SizedBox.shrink(),
-          ),
+        return ThemeSwitchVeil(
+          backgroundColor: theme.scaffoldBackgroundColor,
+          child: child ?? const SizedBox.shrink(),
         );
       },
       locale: currentAppLocale,

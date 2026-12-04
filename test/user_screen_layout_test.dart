@@ -12,7 +12,6 @@ import 'package:jmcomic3/configs/theme.dart' as app_theme;
 import 'package:jmcomic3/configs/versions.dart';
 import 'package:jmcomic3/l10n/app_localizations.dart';
 import 'package:jmcomic3/screens/components/avatar.dart';
-import 'package:jmcomic3/screens/components/glass_ui.dart';
 import 'package:jmcomic3/screens/user_screen.dart';
 
 const _methodsChannel = MethodChannel('methods');
@@ -372,12 +371,13 @@ void main() {
       dailySignStatus = DailySignStatus.signed;
       dailySignEvent.broadcast();
       await tester.pumpAndSettle();
-      final card = tester.widget<GlassSurface>(
+      final card = tester.widget<Container>(
         find.byKey(const ValueKey('profile-account-card')),
       );
+      final color = (card.decoration! as BoxDecoration).color;
       final theme = Theme.of(tester.element(find.byType(UserScreen)));
       expect(
-          card.color,
+          color,
           dark
               ? const Color(0xFF17272E)
               : theme.colorScheme.surfaceContainerLow);
