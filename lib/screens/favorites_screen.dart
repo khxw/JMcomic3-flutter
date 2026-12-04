@@ -228,9 +228,6 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
           decoration: BoxDecoration(
             color: scheme.surfaceContainerLow,
             borderRadius: BorderRadius.circular(17),
-            border: Border.all(
-              color: scheme.outlineVariant.withValues(alpha: .45),
-            ),
           ),
           child: Column(
             children: [

@@ -97,9 +97,6 @@ class UserAgreementContent extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: scheme.primaryContainer.withValues(alpha: .48),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: scheme.primary.withValues(alpha: .16),
-                  ),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -132,9 +129,6 @@ class UserAgreementContent extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: scheme.surfaceContainerHighest.withValues(alpha: .38),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: scheme.outlineVariant.withValues(alpha: .5),
-                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,

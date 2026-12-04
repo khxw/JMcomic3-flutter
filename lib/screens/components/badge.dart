@@ -16,10 +16,6 @@ class UpdateDot extends StatelessWidget {
       decoration: BoxDecoration(
         color: defaultColor,
         shape: BoxShape.circle,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.surface,
-          width: 1,
-        ),
       ),
     );
   }

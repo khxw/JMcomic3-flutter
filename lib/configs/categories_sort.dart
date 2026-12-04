@@ -381,9 +381,6 @@ class _CategoriesSortPanelState extends State<CategoriesSortPanel> {
             decoration: BoxDecoration(
               color: scheme.surfaceContainerLow,
               borderRadius: BorderRadius.circular(17),
-              border: Border.all(
-                color: scheme.outlineVariant.withValues(alpha: .45),
-              ),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,

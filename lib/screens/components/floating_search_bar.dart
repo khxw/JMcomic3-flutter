@@ -178,11 +178,6 @@ class _FloatingSearchBarScreenState extends State<FloatingSearchBarScreen>
                                   bottom: 15,
                                 ),
                                 decoration: BoxDecoration(
-                                  border: Border.all(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .outlineVariant,
-                                  ),
                                   color: Theme.of(context).colorScheme.surface,
                                   borderRadius: BorderRadius.circular(18),
                                 ),
@@ -253,10 +248,6 @@ class _SearchBarContainer extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 56),
       padding: const EdgeInsets.symmetric(vertical: 4),
       decoration: BoxDecoration(
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outlineVariant,
-          width: 1,
-        ),
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(18),
       ),

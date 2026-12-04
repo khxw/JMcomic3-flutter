@@ -453,9 +453,6 @@ class _DownloadHero extends StatelessWidget {
             scheme.surfaceContainerLow,
           ],
         ),
-        border: Border.all(
-          color: status.color.withValues(alpha: .18),
-        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -463,9 +460,6 @@ class _DownloadHero extends StatelessWidget {
           Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(13),
-              border: Border.all(
-                color: scheme.outlineVariant.withValues(alpha: .5),
-              ),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: .12),
@@ -656,11 +650,6 @@ class _ReadEntryButton extends StatelessWidget {
       color: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: BorderSide(
-          color: enabled
-              ? scheme.primary.withValues(alpha: .2)
-              : scheme.outlineVariant.withValues(alpha: .4),
-        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: Ink(
@@ -766,9 +755,6 @@ class _DownloadTags extends StatelessWidget {
               ActionChip(
                 label: Text(tag),
                 visualDensity: VisualDensity.compact,
-                side: BorderSide(
-                  color: scheme.primary.withValues(alpha: .16),
-                ),
                 backgroundColor: scheme.primaryContainer.withValues(alpha: .45),
                 onPressed: () {
                   Navigator.of(context).push(
@@ -799,9 +785,6 @@ class _DownloadDescription extends StatelessWidget {
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: scheme.outlineVariant.withValues(alpha: .42),
-        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -884,9 +867,6 @@ class _ChapterTile extends StatelessWidget {
       color: scheme.surfaceContainerLow,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: BorderSide(
-          color: scheme.outlineVariant.withValues(alpha: .45),
-        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(

@@ -310,11 +310,6 @@ class _SearchScreenState extends State<SearchScreen>
       decoration: BoxDecoration(
         color: scheme.surfaceContainerHighest.withValues(alpha: .86),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: _focusNode.hasFocus
-              ? scheme.primary.withValues(alpha: .72)
-              : scheme.outlineVariant.withValues(alpha: .58),
-        ),
         boxShadow: _focusNode.hasFocus
             ? [
                 BoxShadow(
@@ -728,9 +723,6 @@ class _SuggestionPill extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: scheme.outlineVariant.withValues(alpha: .58),
-            ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

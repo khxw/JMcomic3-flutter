@@ -234,10 +234,6 @@ class _InfoCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: error ? scheme.errorContainer : scheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: (error ? scheme.error : scheme.outlineVariant)
-              .withValues(alpha: .45),
-        ),
       ),
       child: Text(
         text,
@@ -283,7 +279,6 @@ class _ModelCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: scheme.outlineVariant.withValues(alpha: .5)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

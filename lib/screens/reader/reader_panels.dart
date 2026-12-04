@@ -111,12 +111,6 @@ class _EpChooserState extends State<_EpChooser> {
                             : Colors.white.withValues(alpha: .055),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
-                          side: BorderSide(
-                            color: selected
-                                ? theme.colorScheme.primary
-                                    .withValues(alpha: .58)
-                                : Colors.white.withValues(alpha: .09),
-                          ),
                         ),
                         clipBehavior: Clip.antiAlias,
                         child: InkWell(
@@ -287,7 +281,6 @@ class _SettingPanelState extends State<_SettingPanel> {
       color: Colors.white.withValues(alpha: .065),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: Colors.white.withValues(alpha: .1)),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(

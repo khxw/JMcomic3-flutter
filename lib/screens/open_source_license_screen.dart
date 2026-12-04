@@ -290,9 +290,6 @@ class _LicenseHeader extends StatelessWidget {
             scheme.surfaceContainerLow,
           ],
         ),
-        border: Border.all(
-          color: scheme.outlineVariant.withValues(alpha: .45),
-        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -615,9 +612,6 @@ class LicenseDetailScreen extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: scheme.surfaceContainerLow,
                         borderRadius: BorderRadius.circular(18),
-                        border: Border.all(
-                          color: scheme.outlineVariant.withValues(alpha: .4),
-                        ),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,

@@ -311,11 +311,6 @@ class _ComicDetailChaptersState extends State<ComicDetailChapters> {
             horizontal: _horizontalPadding,
             vertical: 12,
           ),
-          side: BorderSide(
-            color: lastRead
-                ? accent.withValues(alpha: .3)
-                : theme.colorScheme.onSurface.withValues(alpha: .06),
-          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
           ),

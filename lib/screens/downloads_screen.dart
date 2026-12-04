@@ -154,12 +154,6 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
               color: Theme.of(context).colorScheme.surfaceContainerLow,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
-                side: BorderSide(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .outlineVariant
-                      .withValues(alpha: .5),
-                ),
               ),
               clipBehavior: Clip.antiAlias,
               child: downloadDirectorySetting(compact: true),

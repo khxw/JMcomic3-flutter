@@ -59,9 +59,6 @@ class _BookshelfGroupPickerSheet extends StatelessWidget {
       decoration: BoxDecoration(
         color: scheme.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
-        border: Border(
-          top: BorderSide(color: scheme.outlineVariant.withValues(alpha: .45)),
-        ),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -170,11 +167,6 @@ class _BookshelfGroupPickerSheet extends StatelessWidget {
                         : scheme.surfaceContainerLow,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(15),
-                      side: BorderSide(
-                        color: selected
-                            ? scheme.primary.withValues(alpha: .48)
-                            : scheme.outlineVariant.withValues(alpha: .55),
-                      ),
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(

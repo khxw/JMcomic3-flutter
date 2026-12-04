@@ -183,9 +183,6 @@ class _AboutHero extends StatelessWidget {
             scheme.tertiaryContainer.withValues(alpha: .72),
           ],
         ),
-        border: Border.all(
-          color: scheme.primary.withValues(alpha: .12),
-        ),
       ),
       child: compact
           ? Column(
@@ -244,9 +241,6 @@ class _UpdateStatusCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: statusColor.withValues(alpha: .2),
-        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -531,9 +525,6 @@ class _ReleaseNotesCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: scheme.outlineVariant.withValues(alpha: .45),
-        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -615,9 +606,6 @@ class _UpdatesDisabledCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: scheme.outlineVariant.withValues(alpha: .4),
-        ),
       ),
       child: Row(
         children: [

@@ -248,9 +248,6 @@ class _ImageCacheCleanupScreenState extends State<ImageCacheCleanupScreen> {
           decoration: BoxDecoration(
             color: scheme.surfaceContainerLow,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: scheme.outlineVariant.withValues(alpha: .5),
-            ),
           ),
           child: Row(
             children: [

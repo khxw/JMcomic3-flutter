@@ -1329,7 +1329,6 @@ abstract class _ComicReaderState extends State<_ComicReader>
             decoration: BoxDecoration(
               color: const Color(0xCC000000),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.white.withValues(alpha: .12)),
             ),
             child: Text(
                 '${_displayChapterPageIndex + 1} / $_displayChapterPageCount',
@@ -1623,9 +1622,6 @@ class _ReaderInfoBar extends StatelessWidget {
           decoration: BoxDecoration(
             color: Colors.black.withValues(alpha: .28),
             borderRadius: radius,
-            border: Border.all(
-              color: Colors.white.withValues(alpha: .16),
-            ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

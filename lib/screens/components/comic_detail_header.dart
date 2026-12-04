@@ -90,9 +90,6 @@ class _ComicDetailHeaderState extends State<ComicDetailHeader> {
                   Container(
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: scheme.outlineVariant.withValues(alpha: .55),
-                      ),
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withValues(
@@ -195,7 +192,6 @@ class _ComicDetailHeaderState extends State<ComicDetailHeader> {
                         background:
                             authorColor.withValues(alpha: dark ? .14 : .09),
                         foreground: authorColor,
-                        borderColor: authorColor.withValues(alpha: .20),
                         onTap: () => widget.onSearch(author),
                         onLongPress: () => confirmCopy(context, author),
                       ),
@@ -205,7 +201,6 @@ class _ComicDetailHeaderState extends State<ComicDetailHeader> {
                         background:
                             workColor.withValues(alpha: dark ? .14 : .09),
                         foreground: workColor,
-                        borderColor: workColor.withValues(alpha: .20),
                         onTap: () => widget.onSearch(work),
                         onLongPress: () => confirmCopy(context, work),
                       ),
@@ -220,9 +215,6 @@ class _ComicDetailHeaderState extends State<ComicDetailHeader> {
                   decoration: BoxDecoration(
                     color: scheme.surfaceContainerLow,
                     borderRadius: BorderRadius.circular(17),
-                    border: Border.all(
-                      color: scheme.outlineVariant.withValues(alpha: .45),
-                    ),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -289,8 +281,6 @@ class _ComicDetailHeaderState extends State<ComicDetailHeader> {
                         background: _tagColor(tag, dark)
                             .withValues(alpha: dark ? .15 : .10),
                         foreground: _tagColor(tag, dark),
-                        borderColor: _tagColor(tag, dark)
-                            .withValues(alpha: dark ? .25 : .20),
                         onTap: () => widget.onSearch(tag),
                         onLongPress: () => confirmCopy(context, tag),
                       ),
@@ -377,7 +367,6 @@ class _DetailChip extends StatelessWidget {
   final Color foreground;
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
-  final Color? borderColor;
 
   const _DetailChip({
     required this.label,
@@ -385,7 +374,6 @@ class _DetailChip extends StatelessWidget {
     required this.foreground,
     required this.onTap,
     this.onLongPress,
-    this.borderColor,
   });
 
   @override
@@ -395,9 +383,6 @@ class _DetailChip extends StatelessWidget {
       color: background,
       shape: RoundedRectangleBorder(
         borderRadius: radius,
-        side: borderColor == null
-            ? BorderSide.none
-            : BorderSide(color: borderColor!),
       ),
       child: InkWell(
         onTap: onTap,

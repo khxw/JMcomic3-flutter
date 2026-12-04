@@ -122,9 +122,6 @@ class _ContentErrorState extends State<ContentError> {
                   decoration: BoxDecoration(
                     color: scheme.surfaceContainer.withValues(alpha: .84),
                     borderRadius: BorderRadius.circular(24),
-                    border: Border.all(
-                      color: scheme.outlineVariant.withValues(alpha: .56),
-                    ),
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,

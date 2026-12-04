@@ -678,9 +678,6 @@ class _ImageSearchTestBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: scheme.tertiaryContainer,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(
-          color: scheme.tertiary.withValues(alpha: .28),
-        ),
       ),
       child: Text(
         context.l10n.tr('测试功能', en: 'Test feature'),

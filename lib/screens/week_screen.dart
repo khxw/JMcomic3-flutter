@@ -152,9 +152,6 @@ class _WeekScreenState extends State<WeekScreen> {
           decoration: BoxDecoration(
             color: scheme.surfaceContainerHighest.withValues(alpha: .64),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: scheme.outlineVariant.withValues(alpha: .42),
-            ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -307,11 +304,6 @@ class _WeekContentState extends State<WeekContent> {
                       : scheme.surfaceContainerLow.withValues(alpha: .9),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(13),
-                    side: BorderSide(
-                      color: selected
-                          ? scheme.primary
-                          : scheme.outlineVariant.withValues(alpha: .48),
-                    ),
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(

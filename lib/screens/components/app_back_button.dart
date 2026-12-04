@@ -34,9 +34,6 @@ class AppBackButton extends StatelessWidget {
             backgroundColor:
                 scheme.surfaceContainerHighest.withValues(alpha: .72),
             foregroundColor: scheme.onSurface,
-            side: BorderSide(
-              color: scheme.outlineVariant.withValues(alpha: .35),
-            ),
             shape: const CircleBorder(),
           ),
           icon: const Icon(Icons.arrow_back_rounded, size: 20),

@@ -887,9 +887,6 @@ class _UpdateDownloadDialog extends StatelessWidget {
                           color:
                               scheme.surfaceContainerLow.withValues(alpha: .72),
                           borderRadius: BorderRadius.circular(18),
-                          border: Border.all(
-                            color: scheme.outlineVariant.withValues(alpha: .46),
-                          ),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1101,9 +1098,6 @@ class _UpdateDownloadInfoRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: scheme.outlineVariant.withValues(alpha: .38),
-        ),
       ),
       child: Row(
         children: [
@@ -1853,9 +1847,6 @@ class _UpdatePromptDialog extends StatelessWidget {
                           color:
                               scheme.tertiaryContainer.withValues(alpha: .62),
                           borderRadius: BorderRadius.circular(15),
-                          border: Border.all(
-                            color: scheme.tertiary.withValues(alpha: .32),
-                          ),
                         ),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1905,9 +1896,6 @@ class _UpdatePromptDialog extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: scheme.surfaceContainerLow,
                           borderRadius: BorderRadius.circular(15),
-                          border: Border.all(
-                            color: scheme.outlineVariant.withValues(alpha: .38),
-                          ),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

@@ -20,6 +20,8 @@ void main() {
       expect(theme.textTheme.labelSmall!.fontSize, greaterThanOrEqualTo(11));
       expect(theme.appBarTheme.titleTextStyle!.fontWeight, FontWeight.w400);
       expect(theme.tabBarTheme.labelStyle!.fontWeight, FontWeight.w400);
+      expect(theme.colorScheme.outline.a, greaterThan(0));
+      expect(theme.colorScheme.outlineVariant.a, greaterThan(0));
     });
 
     testWidgets(

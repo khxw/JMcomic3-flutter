@@ -270,7 +270,7 @@ class _DohSettingsScreenState extends State<DohSettingsScreen> {
                               en: 'Custom DoH URL',
                             ),
                             hintText: 'https://dns.example.com/dns-query',
-                            border: const OutlineInputBorder(),
+                            border: InputBorder.none,
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -284,7 +284,7 @@ class _DohSettingsScreenState extends State<DohSettingsScreen> {
                               en: 'Bootstrap IPs (optional, comma-separated)',
                             ),
                             hintText: '1.1.1.1, 8.8.8.8',
-                            border: const OutlineInputBorder(),
+                            border: InputBorder.none,
                           ),
                         ),
                       ],
@@ -336,9 +336,6 @@ class _DohSettingsScreenState extends State<DohSettingsScreen> {
                     decoration: BoxDecoration(
                       color: scheme.tertiaryContainer.withValues(alpha: .35),
                       borderRadius: BorderRadius.circular(18),
-                      border: Border.all(
-                        color: scheme.outlineVariant.withValues(alpha: .4),
-                      ),
                     ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -428,11 +425,6 @@ class _DohProviderOption extends StatelessWidget {
             : scheme.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(15),
-          side: BorderSide(
-            color: selected
-                ? scheme.primary.withValues(alpha: .55)
-                : scheme.outlineVariant.withValues(alpha: .42),
-          ),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -531,7 +523,6 @@ class _DohWorkingStatusCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: color.withValues(alpha: .1),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withValues(alpha: .3)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -640,9 +631,6 @@ class _DohSection extends StatelessWidget {
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: scheme.outlineVariant.withValues(alpha: .42),
-        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -718,11 +706,6 @@ class _DohModeOption extends StatelessWidget {
             : scheme.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(15),
-          side: BorderSide(
-            color: selected
-                ? scheme.primary.withValues(alpha: .58)
-                : scheme.outlineVariant.withValues(alpha: .42),
-          ),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(

@@ -144,10 +144,6 @@ class _BookshelfGroupManagementScreenState
                       color: theme.colorScheme.surfaceContainerLow,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(17),
-                        side: BorderSide(
-                          color: theme.colorScheme.outlineVariant
-                              .withValues(alpha: .5),
-                        ),
                       ),
                       clipBehavior: Clip.antiAlias,
                       child: ListTile(

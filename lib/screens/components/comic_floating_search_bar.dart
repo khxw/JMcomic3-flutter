@@ -189,7 +189,6 @@ class _ComicFloatingSearchBarScreenState
           margin: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
           decoration: BoxDecoration(
             color: Colors.pink.shade100,
-            border: Border.all(color: Colors.pink.shade400),
             borderRadius: const BorderRadius.all(Radius.circular(30)),
           ),
           child: Text(
@@ -207,7 +206,7 @@ class _ComicFloatingSearchBarScreenState
         constraints: const BoxConstraints(minHeight: 40, maxWidth: 280),
         child: Material(
           color: scheme.secondaryContainer,
-          shape: StadiumBorder(side: BorderSide(color: scheme.outlineVariant)),
+          shape: const StadiumBorder(),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,

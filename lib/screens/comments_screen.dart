@@ -67,9 +67,6 @@ class _CommentsScreenState extends State<CommentsScreen>
             decoration: BoxDecoration(
               color: scheme.surfaceContainerLow,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: scheme.outlineVariant.withValues(alpha: .48),
-              ),
             ),
             child: TabBar(
               controller: _tabController,
@@ -159,9 +156,6 @@ class _SelfCommentListState extends State<SelfCommentList> {
         decoration: BoxDecoration(
           color: scheme.surfaceContainerLow,
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(
-            color: scheme.outlineVariant.withValues(alpha: .55),
-          ),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,

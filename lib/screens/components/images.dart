@@ -1358,9 +1358,6 @@ Widget buildLoading(BuildContext context, double? width, double? height,
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.primary.withValues(alpha: .08),
           shape: BoxShape.circle,
-          border: Border.all(
-            color: Theme.of(context).colorScheme.primary.withValues(alpha: .12),
-          ),
         ),
         child: Center(
           child: SizedBox(

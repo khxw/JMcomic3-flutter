@@ -395,9 +395,6 @@ class _AgreementStep extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: scheme.surfaceContainerLow,
                       borderRadius: BorderRadius.circular(22),
-                      border: Border.all(
-                        color: scheme.outlineVariant.withValues(alpha: .55),
-                      ),
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: const SingleChildScrollView(

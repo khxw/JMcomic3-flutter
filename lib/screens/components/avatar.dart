@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:jmcomic3/screens/components/images.dart';
 
 const double _avatarMargin = 5;
-const double _avatarBorderSize = 1.5;
 
 // 头像
 class Avatar extends StatelessWidget {
@@ -13,16 +12,11 @@ class Avatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var theme = Theme.of(context);
     return Container(
       margin: const EdgeInsets.all(_avatarMargin),
       decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: theme.colorScheme.secondary,
-            style: BorderStyle.solid,
-            width: _avatarBorderSize,
-          )),
+        shape: BoxShape.circle,
+      ),
       child: ClipRRect(
         borderRadius: BorderRadius.all(Radius.circular(size)),
         child: photoName == "?v=0?v="

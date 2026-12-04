@@ -381,6 +381,15 @@ void main() {
           dark
               ? const Color(0xFF17272E)
               : theme.colorScheme.surfaceContainerLow);
+      final profileDivider = tester.widget<Divider>(
+        find
+            .descendant(
+              of: find.byKey(const ValueKey('profile-account-card')),
+              matching: find.byType(Divider),
+            )
+            .first,
+      );
+      expect(profileDivider.color!.a, greaterThan(0));
       expect(tester.widget<Text>(find.text('baigeiyyds')).style!.fontSize, 19);
       expect(tester.widget<Text>(find.text('baigeiyyds')).style!.fontWeight,
           FontWeight.w500);

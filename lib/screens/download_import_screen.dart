@@ -62,9 +62,6 @@ class _DownloadImportScreenState extends State<DownloadImportScreen> {
             decoration: BoxDecoration(
               color: scheme.surfaceContainerLow,
               borderRadius: BorderRadius.circular(24),
-              border: Border.all(
-                color: scheme.outlineVariant.withValues(alpha: .55),
-              ),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -149,9 +146,6 @@ class _DownloadImportScreenState extends State<DownloadImportScreen> {
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(
-          color: scheme.outlineVariant.withValues(alpha: .5),
-        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -211,7 +205,6 @@ class _DownloadImportScreenState extends State<DownloadImportScreen> {
       decoration: BoxDecoration(
         color: color.withValues(alpha: .09),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withValues(alpha: .28)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -247,9 +240,6 @@ class _DownloadImportScreenState extends State<DownloadImportScreen> {
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: scheme.outlineVariant.withValues(alpha: .48),
-        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -476,9 +466,6 @@ class _ImportActionCard extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 16, 14, 15),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: scheme.outlineVariant.withValues(alpha: .5),
-            ),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -553,10 +540,6 @@ class _ImportActionCard extends StatelessWidget {
                               decoration: BoxDecoration(
                                 color: scheme.surface,
                                 borderRadius: BorderRadius.circular(7),
-                                border: Border.all(
-                                  color: scheme.outlineVariant
-                                      .withValues(alpha: .65),
-                                ),
                               ),
                               child: Text(
                                 format,

@@ -69,9 +69,6 @@ class ProCenterHeroCard extends StatelessWidget {
           ],
         ),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: scheme.onPrimaryContainer.withValues(alpha: .08),
-        ),
       ),
       child: Stack(
         children: [
@@ -253,9 +250,6 @@ class ProCenterSectionCard extends StatelessWidget {
       color: scheme.surfaceContainerLow,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: BorderSide(
-          color: scheme.outlineVariant.withValues(alpha: .45),
-        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: onTap == null ? content : InkWell(onTap: onTap, child: content),

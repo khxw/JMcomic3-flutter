@@ -16,7 +16,6 @@ import 'comic_list.dart';
 import 'pager_pagination.dart';
 
 const _noProMax = 10;
-const _pagerDividerColor = Color(0xFFEEEEEE);
 const _pagerPageCacheLimit = 6;
 final RegExp _digitsOnlyRegExp = RegExp(r'\d+');
 const _badStatePrefix = 'Bad state:';
@@ -471,13 +470,6 @@ class _StreamPagerState extends State<_StreamPager> {
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface.withValues(alpha: .72),
-          border: Border(
-            bottom: BorderSide(
-              width: .5,
-              color:
-                  Theme.of(context).colorScheme.outline.withValues(alpha: .18),
-            ),
-          ),
         ),
         child: GestureDetector(
           onTap: _jumpPage,
@@ -659,15 +651,7 @@ class _PagerPagerState extends State<_PagerPager> {
       preferredSize: const Size.fromHeight(50),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10),
-        decoration: const BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              width: .5,
-              style: BorderStyle.solid,
-              color: _pagerDividerColor,
-            ),
-          ),
-        ),
+        decoration: const BoxDecoration(),
         child: SizedBox(
           height: 50,
           child: LayoutBuilder(builder: (context, constraints) {

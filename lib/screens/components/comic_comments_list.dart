@@ -223,9 +223,6 @@ Widget _buildPostComment(
       color: scheme.primaryContainer.withValues(alpha: .42),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: BorderSide(
-          color: scheme.primary.withValues(alpha: .18),
-        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -427,9 +424,6 @@ class _ComicCommentItemState extends State<_ComicCommentItem> {
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLow.withValues(alpha: .78),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: scheme.outlineVariant.withValues(alpha: .45),
-        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

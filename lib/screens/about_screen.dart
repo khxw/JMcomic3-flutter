@@ -155,9 +155,6 @@ class AboutScreen extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: scheme.secondaryContainer.withValues(alpha: .38),
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: scheme.outlineVariant.withValues(alpha: .42),
-                      ),
                     ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -504,9 +501,6 @@ class _AboutActionCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(19),
-        side: BorderSide(
-          color: scheme.outlineVariant.withValues(alpha: .46),
-        ),
       ),
       child: InkWell(
         onTap: onTap,

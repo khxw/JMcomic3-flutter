@@ -52,14 +52,6 @@ class ComicDownloadCard extends StatelessWidget {
           shadowColor: scheme.primary.withValues(alpha: .2),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
-            side: BorderSide(
-              color: highlighted
-                  ? scheme.primary.withValues(alpha: .65)
-                  : status.color.withValues(
-                      alpha: comic.isFailed ? .3 : .16,
-                    ),
-              width: highlighted ? 1.4 : 1,
-            ),
           ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -73,9 +65,6 @@ class ComicDownloadCard extends StatelessWidget {
                   Container(
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(11),
-                      border: Border.all(
-                        color: scheme.outlineVariant.withValues(alpha: .55),
-                      ),
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withValues(alpha: .09),

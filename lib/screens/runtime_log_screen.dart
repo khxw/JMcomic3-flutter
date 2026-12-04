@@ -90,9 +90,6 @@ class _RuntimeLogScreenState extends State<RuntimeLogScreen> {
                     decoration: BoxDecoration(
                       color: scheme.surfaceContainerLow,
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: scheme.outlineVariant.withValues(alpha: .5),
-                      ),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -148,11 +145,6 @@ class _RuntimeLogScreenState extends State<RuntimeLogScreen> {
                             selectedColor:
                                 scheme.errorContainer.withValues(alpha: .52),
                             backgroundColor: scheme.surfaceContainerHighest,
-                            side: BorderSide(
-                              color: _errorsOnly
-                                  ? scheme.error.withValues(alpha: .42)
-                                  : scheme.outlineVariant.withValues(alpha: .5),
-                            ),
                             shape: const StadiumBorder(),
                             visualDensity: VisualDensity.compact,
                             materialTapTargetSize:
@@ -275,7 +267,6 @@ class _LogEntryCard extends StatelessWidget {
             ? scheme.errorContainer.withValues(alpha: .28)
             : scheme.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withValues(alpha: .18)),
       ),
       child: SelectableText(
         entry.formatted,

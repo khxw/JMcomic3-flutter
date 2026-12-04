@@ -20,7 +20,7 @@ identity allows the modified app and upstream JMComic3 to be installed together.
 
 ## Current release
 
-**v1.8.196+325** · Android ARM64 · API 24+
+**v1.8.197+326** · Android ARM64 · API 24+
 
 - [Latest GitHub Release](https://github.com/khxw/JMcomic3-flutter/releases/latest)
 - [Changelog](CHANGELOG.md)
@@ -30,7 +30,7 @@ identity allows the modified app and upstream JMComic3 to be installed together.
 
 | File | Purpose |
 | --- | --- |
-| `JMComic3-Mod-v1.8.196-arm64-v8a-release.apk` | Android ARM64 devices |
+| `JMComic3-Mod-v1.8.197-arm64-v8a-release.apk` | Android ARM64 devices |
 | `SHA256SUMS.txt` | APK integrity verification |
 
 This fork currently publishes only an **Android ARM64 APK**. ARM32, Windows,
@@ -89,8 +89,9 @@ Back up bookshelf, history, and download settings before upgrading.
 - Theme changes now switch colors immediately and use a lightweight background
   fade instead of rebuilding the whole route with interpolated ThemeData,
   reducing dropped frames during light/dark switching.
-- Removed decorative outlines across pages, prompts, dialogs, project links,
-  and comic details, and removed the shadow scrim behind bottom navigation.
+- Removed decorative outlines directly from page and dialog widgets instead of
+  hiding them through transparent colors. Original theme line colors are
+  restored, and profile information-card dividers remain visible.
 - Home category rails now load at most two requests concurrently, reducing
   connection contention during startup and fast scrolling.
 - Redesigned the About page so project links, app information, and the
@@ -136,13 +137,13 @@ Back up bookshelf, history, and download settings before upgrading.
 PowerShell verification:
 
 ```powershell
-Get-FileHash .\JMComic3-Mod-v1.8.196-arm64-v8a-release.apk -Algorithm SHA256
+Get-FileHash .\JMComic3-Mod-v1.8.197-arm64-v8a-release.apk -Algorithm SHA256
 ```
 
 Current APK SHA-256:
 
 ```text
-A47E83438942601D238250D19ED0CC2E6B89D869611440EFE45225A4B238C1F1
+6736BF8F22F9DBE5ABC2E40BDAECEFF82A7FB476233CCC655A315BB9B0D2CF82
 ```
 
 ## Build

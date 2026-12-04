@@ -14,17 +14,11 @@ const _seedColor = Color(0xFFECEFF2);
 final ColorScheme _lightColorScheme = ColorScheme.fromSeed(
   seedColor: _seedColor,
   brightness: Brightness.light,
-).copyWith(
-  outline: Colors.transparent,
-  outlineVariant: Colors.transparent,
 );
 
 final ColorScheme _darkColorScheme = ColorScheme.fromSeed(
   seedColor: _seedColor,
   brightness: Brightness.dark,
-).copyWith(
-  outline: Colors.transparent,
-  outlineVariant: Colors.transparent,
 );
 
 final ThemeData _lightTheme =
@@ -190,18 +184,9 @@ ThemeData _buildAppTheme(ColorScheme scheme, Brightness brightness) {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: scheme.surfaceVariant,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: scheme.outline),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: scheme.outlineVariant),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: scheme.primary),
-      ),
+      border: InputBorder.none,
+      enabledBorder: InputBorder.none,
+      focusedBorder: InputBorder.none,
       labelStyle:
           textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
     ),

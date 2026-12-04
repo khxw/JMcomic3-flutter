@@ -294,7 +294,6 @@ class _DownloadComicHeader extends StatelessWidget {
             scheme.surfaceContainerLow.withValues(alpha: .9),
           ],
         ),
-        border: Border.all(color: scheme.primary.withValues(alpha: .15)),
       ),
       child: Row(
         children: [
@@ -362,7 +361,6 @@ class _DownloadComicHeader extends StatelessWidget {
       decoration: BoxDecoration(
         color: scheme.surface.withValues(alpha: .56),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: scheme.outlineVariant.withValues(alpha: .4)),
       ),
       child: Text(
         text,
@@ -406,7 +404,6 @@ class _DownloadOverview extends StatelessWidget {
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(17),
-        border: Border.all(color: scheme.outlineVariant.withValues(alpha: .45)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -520,11 +517,6 @@ class _DownloadOverview extends StatelessWidget {
           backgroundColor: primary
               ? scheme.primary.withValues(alpha: .1)
               : scheme.surfaceContainerHighest.withValues(alpha: .7),
-          side: BorderSide(
-            color: primary
-                ? scheme.primary.withValues(alpha: .18)
-                : scheme.outlineVariant.withValues(alpha: .35),
-          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(9),
           ),
@@ -598,9 +590,6 @@ class _ChapterCard extends StatelessWidget {
         : selected
             ? scheme.primary.withValues(alpha: .09)
             : scheme.surfaceContainerLow;
-    final border = selected
-        ? scheme.primary.withValues(alpha: .38)
-        : scheme.outlineVariant.withValues(alpha: tasked ? .18 : .42);
     final title = chapter.name.trim().isEmpty
         ? context.l10n.tr(
             '第 ${chapter.sort} 话',
@@ -614,7 +603,6 @@ class _ChapterCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: border),
       ),
       child: Material(
         color: Colors.transparent,
@@ -806,8 +794,6 @@ class _DownloadActionBar extends StatelessWidget {
         decoration: BoxDecoration(
           color: scheme.surfaceContainerHigh.withValues(alpha: .96),
           borderRadius: BorderRadius.circular(21),
-          border:
-              Border.all(color: scheme.outlineVariant.withValues(alpha: .5)),
           boxShadow: [
             BoxShadow(
               color: scheme.shadow.withValues(alpha: .28),

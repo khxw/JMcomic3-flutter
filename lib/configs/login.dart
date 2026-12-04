@@ -509,11 +509,6 @@ class _LoginAgreementSheet extends StatelessWidget {
                     scheme.tertiaryContainer.withValues(alpha: .52),
                   ],
                 ),
-                border: Border(
-                  bottom: BorderSide(
-                    color: scheme.outlineVariant.withValues(alpha: .55),
-                  ),
-                ),
               ),
               child: Column(
                 children: [
@@ -614,11 +609,6 @@ class _LoginAgreementSheet extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 11, 16, 14),
               decoration: BoxDecoration(
                 color: scheme.surface,
-                border: Border(
-                  top: BorderSide(
-                    color: scheme.outlineVariant.withValues(alpha: .55),
-                  ),
-                ),
               ),
               child: FilledButton.icon(
                 key: const ValueKey('user-agreement-got-it'),

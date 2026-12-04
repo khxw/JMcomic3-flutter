@@ -133,9 +133,6 @@ class _SelectionSummary extends StatelessWidget {
             scheme.tertiaryContainer.withValues(alpha: .42),
           ],
         ),
-        border: Border.all(
-          color: scheme.primary.withValues(alpha: .14),
-        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -266,12 +263,6 @@ class _ExportComicCard extends StatelessWidget {
               ? scheme.primaryContainer.withValues(alpha: .3)
               : scheme.surfaceContainerLow,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: selected
-                ? scheme.primary.withValues(alpha: .58)
-                : scheme.outlineVariant.withValues(alpha: .42),
-            width: selected ? 1.4 : 1,
-          ),
         ),
         child: Material(
           color: Colors.transparent,
@@ -482,9 +473,6 @@ class _ExportEmptyState extends StatelessWidget {
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: scheme.outlineVariant.withValues(alpha: .38),
-        ),
       ),
       child: Column(
         children: [
@@ -608,9 +596,6 @@ class _SelectionActionBar extends StatelessWidget {
           decoration: BoxDecoration(
             color: scheme.surfaceContainerHigh.withValues(alpha: .97),
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: scheme.outlineVariant.withValues(alpha: .5),
-            ),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: .13),
@@ -666,9 +651,6 @@ class ExportPageIntro extends StatelessWidget {
             scheme.primaryContainer.withValues(alpha: .7),
             scheme.tertiaryContainer.withValues(alpha: .38),
           ],
-        ),
-        border: Border.all(
-          color: scheme.primary.withValues(alpha: .13),
         ),
       ),
       child: Row(
@@ -748,9 +730,6 @@ class ExportSectionCard extends StatelessWidget {
       color: scheme.surfaceContainerLow,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: BorderSide(
-          color: scheme.outlineVariant.withValues(alpha: .4),
-        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -911,9 +890,6 @@ class ExportProgressPanel extends StatelessWidget {
             decoration: BoxDecoration(
               color: scheme.surfaceContainerLow,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: scheme.outlineVariant.withValues(alpha: .4),
-              ),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -986,7 +962,6 @@ class ExportResultPanel extends StatelessWidget {
             decoration: BoxDecoration(
               color: scheme.surfaceContainerLow,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: color.withValues(alpha: .2)),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
