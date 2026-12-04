@@ -107,6 +107,7 @@ class _AppScreenState extends State<AppScreen>
         _pageMotion = nextMotion;
       });
       await WidgetsBinding.instance.endOfFrame;
+      await WidgetsBinding.instance.endOfFrame;
       previousController.dispose();
       if (!mounted) return;
       await _pageMotionController.forward();

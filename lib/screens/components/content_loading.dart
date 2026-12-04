@@ -15,13 +15,17 @@ class ContentLoading extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox(
-              width: 36,
-              height: 36,
-              child: CircularProgressIndicator(
-                strokeWidth: 3,
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surfaceContainerHighest,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.hourglass_bottom_rounded,
+                size: 22,
                 color: theme.colorScheme.secondary,
-                backgroundColor: theme.colorScheme.surfaceContainerHighest,
               ),
             ),
             const SizedBox(height: 12),
