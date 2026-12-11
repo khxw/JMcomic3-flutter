@@ -2,6 +2,14 @@
 
 本文件保留当前实现的来源说明。删除历史计划文档不代表删除原作者的贡献与版权。
 
+## MrYu-JMComic/JMcomic3-flutter
+
+- 项目：[MrYu-JMComic/JMcomic3-flutter](https://github.com/MrYu-JMComic/JMcomic3-flutter)。
+- 本项目为非官方修改分支，根目录 [LICENSE.md](LICENSE.md) 按上游原文保留
+  MIT License，版权声明为 `Copyright (c) 2026 MrYu-G`。
+- MIT 许可适用于本仓库提供的软件代码；漫画、图片、评论、模型、预编译运行库和
+  其他第三方组件继续适用各自声明，不因根目录许可证改变权利归属。
+
 ## ComicSparks/jasmine
 
 - 项目：[ComicSparks/jasmine](https://github.com/ComicSparks/jasmine)。
@@ -11,8 +19,8 @@
 - 对应实现：`lib/screens/comic_reader_screen.dart`、`lib/screens/reader/` 与
   `third_party/zoomable_positioned_list/`。
 - 本项目补充了反向主轴手势、实际滚动边界、跳页竞态、进度串行保存、资源释放和回归测试。
-- 固定参考提交的根目录没有可随代码保留的 `LICENSE` 文件，原 README 的禁止商用与
-  内容资产转发约定继续在本项目 README 中标明。本项目不将整个仓库声明为 MIT。
+- 固定参考提交的根目录没有可随代码保留的 `LICENSE` 文件；本项目根目录的 MIT
+  License 来自 JMComic3 Flutter 上游，不改变 ComicSparks/jasmine 参考内容的权利归属。
 
 ## hect0x7/JMComic-Crawler-Python
 

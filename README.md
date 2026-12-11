@@ -10,11 +10,12 @@ JMComic3 并存安装。
 
 ## 当前版本
 
-**v1.8.225+354** · Android ARM64 · API 24+
+**v1.8.226+355** · Android ARM64 · API 24+
 
 - 最新发布：[GitHub Releases](https://github.com/khxw/JMcomic3-flutter/releases/latest)
 - 完整更新记录：[CHANGELOG.md](https://github.com/khxw/JMcomic3-flutter/blob/main/CHANGELOG.md)
 - 源码分支：[`main`](https://github.com/khxw/JMcomic3-flutter/tree/main)
+- 软件许可证：[MIT](LICENSE.md)
 
 ### 本次更新
 
@@ -26,7 +27,7 @@ JMComic3 并存安装。
 
 | 文件 | 用途 |
 | --- | --- |
-| `JMComic3-Mod-v1.8.225-arm64-v8a-release.apk` | 适用于支持 ARM64 的 Android 设备 |
+| `JMComic3-Mod-v1.8.226-arm64-v8a-release.apk` | 适用于支持 ARM64 的 Android 设备 |
 | `SHA256SUMS.txt` | 校验 APK 文件完整性 |
 
 当前 Fork 只发布 **Android ARM64 APK**。本仓库没有为这个修改版提供 ARM32、
@@ -59,6 +60,7 @@ Windows 或 AAB 安装包。
 - 漫画超分暂时关闭，设置页和阅读页不再提供超分入口或调用本地推理。
 - 阅读信息条：左下角显示章节进度、网络状态、电量百分比和当前时间。
 - 新增应用内开源许可页面，支持组件搜索和完整许可证查看。
+- 沿用上游 JMComic3 Flutter 的 MIT License，并在应用内开源许可页展示项目许可证。
 - 底部导航只保留一个滑动指示器，并优化页面切换动画。
 - 首页更新提醒与独立更新页统一显示完整更新日志。
 - 登录接口返回 404、HTML 或网络错误时自动切换 API 线路，全部线路不可用时只显示简短提示。
@@ -107,13 +109,13 @@ Windows 或 AAB 安装包。
 Windows PowerShell 校验示例：
 
 ```powershell
-Get-FileHash .\JMComic3-Mod-v1.8.225-arm64-v8a-release.apk -Algorithm SHA256
+Get-FileHash .\JMComic3-Mod-v1.8.226-arm64-v8a-release.apk -Algorithm SHA256
 ```
 
 当前 APK SHA-256：
 
 ```text
-C2B2465623BD8D05B4365AD3A9440E4ADC45DF12F94A7623358CBA8D68CC1A07
+ACE0AA60B410CB0A71DEE50109732567BC97B89E749E0B4557EB2A05F312422E
 ```
 
 ## 构建
@@ -175,6 +177,7 @@ flutter build apk --release --no-pub --target-platform android-arm64 --split-per
 
 - **合法使用**：仅将本项目用于所在地法律法规允许的用途，不得访问、下载、保存或传播违法内容。
 - **内容权利**：本项目只提供程序修改和构建说明，不提供、托管或授权任何漫画、图片、评论或其他内容。相关内容权利归原作者、平台或相应权利人所有，下载和使用前应自行取得必要授权。
-- **禁止未经授权的商业使用**：沿用原项目约定，不得将本项目或内容资产用于未经授权的商业传播、出售、出租、付费代下载或打包再分发。
-- **软件分发**：请优先从本仓库 Releases 获取安装包并核对 SHA-256，不要使用来源不明的转载包。修改、构建或再分发程序代码前，应确认上游版权和各第三方组件的许可证；本仓库没有通过根目录许可证对整个项目授予额外权利。
+- **软件许可证**：本项目源代码沿用上游 JMComic3 Flutter 的 MIT License，版权声明为 `Copyright (c) 2026 MrYu-G`，详见 [LICENSE.md](LICENSE.md)。修改或再分发软件时应保留版权和许可声明。
+- **内容与第三方组件**：MIT License 仅适用于本仓库提供的软件代码；漫画、图片、评论、模型、预编译运行库及其他第三方组件仍分别适用各自的权利声明和许可证。
+- **软件分发**：请优先从本仓库 Releases 获取安装包并核对 SHA-256，不要使用来源不明的转载包。
 - **无担保与责任**：软件按现状提供，不保证第三方服务持续可用、内容准确或兼容所有设备。使用者应自行承担使用、下载和分发行为产生的风险与责任，并遵守对应服务条款。

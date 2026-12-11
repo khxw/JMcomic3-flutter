@@ -8,6 +8,10 @@ const _bundledLicenses = <({
   List<String> packages,
 })>[
   (
+    asset: 'LICENSE.md',
+    packages: ['JMComic3 Mod'],
+  ),
+  (
     asset: 'third_party/ncnn/LICENSE.txt',
     packages: ['Tencent ncnn'],
   ),

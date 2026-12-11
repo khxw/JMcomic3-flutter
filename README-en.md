@@ -20,11 +20,12 @@ identity allows the modified app and upstream JMComic3 to be installed together.
 
 ## Current release
 
-**v1.8.225+354** · Android ARM64 · API 24+
+**v1.8.226+355** · Android ARM64 · API 24+
 
 - [Latest GitHub Release](https://github.com/khxw/JMcomic3-flutter/releases/latest)
 - [Changelog](CHANGELOG.md)
 - [Source branch](https://github.com/khxw/JMcomic3-flutter/tree/main)
+- [Software license: MIT](LICENSE.md)
 
 ### This update
 
@@ -38,7 +39,7 @@ identity allows the modified app and upstream JMComic3 to be installed together.
 
 | File | Purpose |
 | --- | --- |
-| `JMComic3-Mod-v1.8.225-arm64-v8a-release.apk` | Android ARM64 devices |
+| `JMComic3-Mod-v1.8.226-arm64-v8a-release.apk` | Android ARM64 devices |
 | `SHA256SUMS.txt` | APK integrity verification |
 
 This fork currently publishes only an **Android ARM64 APK**. ARM32, Windows,
@@ -81,6 +82,8 @@ Back up bookshelf, history, and download settings before upgrading.
 - The bottom-left reading status bar shows chapter progress, network type,
   battery percentage, and current time.
 - The in-app open-source license center supports component search and full license details.
+- The project follows the upstream JMComic3 Flutter MIT License and exposes the
+  project license in the in-app open-source license center.
 - Bottom navigation keeps a single sliding indicator with lighter page transitions.
 - Full release notes are shown consistently in the startup prompt and Updates page.
 - Login API 404, HTML, and network failures now rotate to another API route;
@@ -155,13 +158,13 @@ Back up bookshelf, history, and download settings before upgrading.
 PowerShell verification:
 
 ```powershell
-Get-FileHash .\JMComic3-Mod-v1.8.225-arm64-v8a-release.apk -Algorithm SHA256
+Get-FileHash .\JMComic3-Mod-v1.8.226-arm64-v8a-release.apk -Algorithm SHA256
 ```
 
 Current APK SHA-256:
 
 ```text
-C2B2465623BD8D05B4365AD3A9440E4ADC45DF12F94A7623358CBA8D68CC1A07
+ACE0AA60B410CB0A71DEE50109732567BC97B89E749E0B4557EB2A05F312422E
 ```
 
 ## Build
@@ -223,15 +226,15 @@ By using this project, you agree to the following rules:
   images, comments, or other content. Content rights remain with their
   respective authors, platforms, or rights holders; obtain any required
   authorization before downloading or using content.
-- **No unauthorized commercial use:** In line with the inherited project
-  policy, do not use this project or content assets for unauthorized
-  commercial distribution, sale, rental, paid downloading, or bundled
-  redistribution.
+- **Software license:** The source code follows the upstream JMComic3 Flutter
+  MIT License, copyright `Copyright (c) 2026 MrYu-G`; see [LICENSE.md](LICENSE.md).
+  Keep the copyright and permission notice when modifying or redistributing the software.
+- **Content and third-party components:** The MIT License applies only to the
+  software code provided by this repository. Comics, images, comments, models,
+  prebuilt libraries, and other third-party components remain subject to their
+  own rights notices and licenses.
 - **Software distribution:** Prefer APKs from this repository's Releases page
-  and verify their SHA-256 checksums. Before modifying, building, or
-  redistributing program code, confirm upstream copyright terms and all
-  third-party component licenses. The absence of a root license file does not
-  grant additional rights to the project.
+  and verify their SHA-256 checksums.
 - **No warranty and responsibility:** The software is provided as is, without
   any guarantee that third-party services will remain available, content will
   be accurate, or the application will work on every device. Users are

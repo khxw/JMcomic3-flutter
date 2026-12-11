@@ -16,6 +16,7 @@ void main() {
       packages.addAll(license.packages);
     }
 
+    expect(packages, contains('JMComic3 Mod'));
     expect(packages, contains('Tencent ncnn'));
     expect(packages, contains('realcugan-ncnn-vulkan'));
     expect(packages, contains('hickory-resolver'));
@@ -64,6 +65,10 @@ void main() {
     );
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(find.text('Core components'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('license-featured-jmcomic3-mod')),
+      findsOneWidget,
+    );
     expect(
       find.byKey(const ValueKey('license-featured-tencent-ncnn')),
       findsOneWidget,

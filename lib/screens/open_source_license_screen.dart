@@ -11,6 +11,7 @@ import 'components/app_back_button.dart';
 import 'components/app_icon.dart';
 
 const _featuredPackages = <String>[
+  'JMComic3 Mod',
   'Tencent ncnn',
   'realcugan-ncnn-vulkan',
   'zoomable_positioned_list',
@@ -732,6 +733,7 @@ String _displayPackageName(String package) {
 
 (IconData, String) _featuredMetadata(String package) {
   return switch (package) {
+    'JMComic3 Mod' => (Icons.apps_rounded, 'MIT'),
     'Tencent ncnn' => (Icons.memory_rounded, 'BSD 3-Clause'),
     'realcugan-ncnn-vulkan' => (Icons.auto_awesome_rounded, 'MIT'),
     'zoomable_positioned_list' => (Icons.view_carousel_outlined, 'MIT'),
