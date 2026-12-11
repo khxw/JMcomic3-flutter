@@ -16,6 +16,12 @@ JMComic3 并存安装。
 - 完整更新记录：[CHANGELOG.md](https://github.com/khxw/JMcomic3-flutter/blob/main/CHANGELOG.md)
 - 源码分支：[`main`](https://github.com/khxw/JMcomic3-flutter/tree/main)
 
+### 本次更新
+
+- 修复更新后首页全部显示“暂无可用内容”的问题。
+- 首页搜索栏和多选菜单按钮固定在顶部，不再随着页面滚动。
+- 亮色设置页加深折叠状态下卡片的外层阴影，使卡片轮廓更清晰。
+
 ## 下载
 
 | 文件 | 用途 |

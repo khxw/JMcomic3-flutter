@@ -26,6 +26,14 @@ identity allows the modified app and upstream JMComic3 to be installed together.
 - [Changelog](CHANGELOG.md)
 - [Source branch](https://github.com/khxw/JMcomic3-flutter/tree/main)
 
+### This update
+
+- Fixed the home screen showing "No content available" everywhere after updating.
+- Fixed the home search field and menu button at the top so they no longer move
+  with page scrolling.
+- Increased the outer shadow on collapsed Settings cards in the light theme so
+  their outlines remain clear.
+
 ## Download
 
 | File | Purpose |
