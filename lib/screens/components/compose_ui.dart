@@ -67,8 +67,8 @@ class ComposeFloatingNavigationBar extends StatelessWidget {
                 child: Material(
                   color: showBackground
                       ? Color.alphaBlend(
-                          scheme.primary.withValues(alpha: .07),
-                          scheme.surfaceContainerHigh,
+                          scheme.primary.withValues(alpha: .035),
+                          scheme.surfaceContainerLow,
                         )
                       : Colors.transparent,
                   surfaceTintColor: Colors.transparent,

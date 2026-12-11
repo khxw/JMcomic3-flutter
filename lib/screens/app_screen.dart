@@ -196,7 +196,7 @@ class _AppScreenState extends State<AppScreen>
               destinations: _destinations(context),
               selectedIndex: _selectedIndex,
               visible: !keyboardVisible,
-              showBackground: _selectedIndex == 0,
+              showBackground: true,
               onSelected: _onItemTapped,
             ),
           ),
