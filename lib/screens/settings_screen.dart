@@ -587,10 +587,10 @@ class _SettingsSection extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(
-              alpha: theme.brightness == Brightness.dark ? .14 : .055,
+              alpha: theme.brightness == Brightness.dark ? .16 : .10,
             ),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
+            blurRadius: 22,
+            offset: const Offset(0, 9),
           ),
         ],
       ),

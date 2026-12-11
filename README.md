@@ -10,7 +10,7 @@ JMComic3 并存安装。
 
 ## 当前版本
 
-**v1.8.224+353** · Android ARM64 · API 24+
+**v1.8.225+354** · Android ARM64 · API 24+
 
 - 最新发布：[GitHub Releases](https://github.com/khxw/JMcomic3-flutter/releases/latest)
 - 完整更新记录：[CHANGELOG.md](https://github.com/khxw/JMcomic3-flutter/blob/main/CHANGELOG.md)
@@ -20,7 +20,7 @@ JMComic3 并存安装。
 
 | 文件 | 用途 |
 | --- | --- |
-| `JMComic3-Mod-v1.8.224-arm64-v8a-release.apk` | 适用于支持 ARM64 的 Android 设备 |
+| `JMComic3-Mod-v1.8.225-arm64-v8a-release.apk` | 适用于支持 ARM64 的 Android 设备 |
 | `SHA256SUMS.txt` | 校验 APK 文件完整性 |
 
 当前 Fork 只发布 **Android ARM64 APK**。本仓库没有为这个修改版提供 ARM32、
@@ -68,7 +68,7 @@ Windows 或 AAB 安装包。
 - 首页栏目返回空首屏时不再缓存空结果，并自动切换 API 线路重试，修复整页显示“暂无可用内容”的问题。
 - 统一首页、书架和个人中心的底部滚动区域，内容可延伸至导航栏后方；三页使用一致的不透明深色圆角导航胶囊。
 - 首页搜索栏和菜单按钮固定于顶部，下方内容可继续滚动并从其后经过。
-- 亮色设置页保留功能卡片原底色，仅通过外层和内层轻阴影增强层次，保持无描边样式。
+- 亮色设置页保留功能卡片原底色，仅通过外层和内层轻阴影增强层次；折叠状态的卡片阴影进一步加深，保持无描边样式。
 - 首页分类栏目最多同时加载 2 个请求，减少启动和快速滚动时的连接争抢。
 - 重做关于页分区卡片布局，项目链接、应用信息和非官方声明使用独立分区卡片。
 - 放大开源许可页的完整应用图标，解决图标内部字母过小的问题。
@@ -101,13 +101,13 @@ Windows 或 AAB 安装包。
 Windows PowerShell 校验示例：
 
 ```powershell
-Get-FileHash .\JMComic3-Mod-v1.8.224-arm64-v8a-release.apk -Algorithm SHA256
+Get-FileHash .\JMComic3-Mod-v1.8.225-arm64-v8a-release.apk -Algorithm SHA256
 ```
 
 当前 APK SHA-256：
 
 ```text
-944B497F09345D9D6305790C1AC3A634123D73170C08B58978ECB2B5D2594BF6
+C2B2465623BD8D05B4365AD3A9440E4ADC45DF12F94A7623358CBA8D68CC1A07
 ```
 
 ## 构建
