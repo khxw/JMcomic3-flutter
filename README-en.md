@@ -29,11 +29,11 @@ identity allows the modified app and upstream JMComic3 to be installed together.
 
 ### This update
 
-- Fixed the home screen showing "No content available" everywhere after updating.
-- Fixed the home search field and menu button at the top so they no longer move
-  with page scrolling.
-- Increased the outer shadow on collapsed Settings cards in the light theme so
-  their outlines remain clear.
+- Added the upstream MIT License to the repository root with
+  `Copyright (c) 2026 MrYu-G`.
+- Added a "JMComic3 Mod · MIT" core-component entry to the in-app open-source
+  license center and synchronized the license notices in README, README-en,
+  and REFERENCES.
 
 ## Download
 
