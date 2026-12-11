@@ -110,28 +110,41 @@ class _BrowserScreenState extends State<BrowserScreen>
             Positioned.fill(
               child: SafeArea(
                 bottom: false,
-                child: ContentBuilder<CategoriesResponse>(
-                  future: _future,
-                  onRefresh: _refresh,
-                  successBuilder: (context, snapshot) {
-                    final categories = snapshot.requireData.categories;
-                    if (categories.isEmpty) {
-                      return Center(
-                        child: Text(
-                          context.l10n.tr(
-                            '暂无可用分类',
-                            en: 'No categories available',
-                          ),
-                        ),
-                      );
-                    }
-                    return _HomeFeed(
-                      key: _feedKey,
-                      categories: categories,
-                      onRefresh: _refresh,
-                      onSearchRequested: widget.onSearchRequested,
-                    );
-                  },
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: ContentBuilder<CategoriesResponse>(
+                        future: _future,
+                        onRefresh: _refresh,
+                        successBuilder: (context, snapshot) {
+                          final categories = snapshot.requireData.categories;
+                          if (categories.isEmpty) {
+                            return Center(
+                              child: Text(
+                                context.l10n.tr(
+                                  '暂无可用分类',
+                                  en: 'No categories available',
+                                ),
+                              ),
+                            );
+                          }
+                          return _HomeFeed(
+                            key: _feedKey,
+                            categories: categories,
+                            onRefresh: _refresh,
+                          );
+                        },
+                      ),
+                    ),
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      child: _HomeTopBar(
+                        onSearchRequested: widget.onSearchRequested,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -158,12 +171,10 @@ class _BrowserScreenState extends State<BrowserScreen>
 class _HomeFeed extends StatefulWidget {
   final List<Categories> categories;
   final Future<void> Function() onRefresh;
-  final VoidCallback onSearchRequested;
 
   const _HomeFeed({
     required this.categories,
     required this.onRefresh,
-    required this.onSearchRequested,
     super.key,
   });
 
@@ -185,23 +196,20 @@ class _HomeFeedState extends State<_HomeFeed> {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 840;
     return RefreshIndicator(
       onRefresh: widget.onRefresh,
       child: ListView.builder(
         key: const ValueKey('home-feed'),
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.only(bottom: 126),
+        padding: EdgeInsets.only(
+          top: compact ? 60 : 66,
+          bottom: 126,
+        ),
         scrollCacheExtent: const ScrollCacheExtent.pixels(120),
-        itemCount: widget.categories.length + 1,
+        itemCount: widget.categories.length,
         itemBuilder: (context, index) {
           if (index == 0) {
-            return ComposeReveal(
-              child: _HomeTopBar(
-                onSearchRequested: widget.onSearchRequested,
-              ),
-            );
-          }
-          if (index == 1) {
             final category = widget.categories.first;
             return ComposeReveal(
               delay: const Duration(milliseconds: 30),
@@ -212,13 +220,13 @@ class _HomeFeedState extends State<_HomeFeed> {
               ),
             );
           }
-          final category = widget.categories[index - 1];
+          final category = widget.categories[index];
           return _HomeComicSection(
             key: ValueKey('home-section:${category.slug}'),
             category: category,
             title: category.name.trim().isEmpty ? category.slug : category.name,
             revealDelay: Duration(
-              milliseconds: 30 * math.min(index - 1, 4),
+              milliseconds: 30 * math.min(index, 4),
             ),
             loadComics: _scheduler.load,
           );
