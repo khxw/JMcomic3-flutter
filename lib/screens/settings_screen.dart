@@ -684,12 +684,8 @@ class _SettingsExpandedPanel extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Material(
-                    color: light
-                        ? Color.alphaBlend(
-                            scheme.primary.withValues(alpha: .025),
-                            scheme.surfaceContainerHigh,
-                          )
-                        : scheme.surfaceContainerHighest.withValues(alpha: .26),
+                    color:
+                        scheme.surfaceContainerHighest.withValues(alpha: .26),
                     elevation: light ? 1 : 0,
                     shadowColor: Colors.black.withValues(alpha: .10),
                     surfaceTintColor: Colors.transparent,
