@@ -19,12 +19,14 @@ class ComposeFloatingNavigationBar extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onSelected;
   final bool visible;
+  final bool showBackground;
 
   const ComposeFloatingNavigationBar({
     required this.destinations,
     required this.selectedIndex,
     required this.onSelected,
     this.visible = true,
+    this.showBackground = true,
     Key? key,
   }) : super(key: key);
 
@@ -63,10 +65,12 @@ class ComposeFloatingNavigationBar extends StatelessWidget {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 560),
                 child: Material(
-                  color: Color.alphaBlend(
-                    scheme.primary.withValues(alpha: .07),
-                    scheme.surfaceContainerHigh,
-                  ),
+                  color: showBackground
+                      ? Color.alphaBlend(
+                          scheme.primary.withValues(alpha: .07),
+                          scheme.surfaceContainerHigh,
+                        )
+                      : Colors.transparent,
                   surfaceTintColor: Colors.transparent,
                   elevation: 0,
                   shadowColor: Colors.transparent,

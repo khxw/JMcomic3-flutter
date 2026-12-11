@@ -190,6 +190,7 @@ class _UserScreenState extends State<UserScreen>
                   ),
           actions: [_buildProfileActions()]),
       body: SafeArea(
+        bottom: false,
         child: RefreshIndicator(
           key: const ValueKey('profile-refresh-indicator'),
           onRefresh: _pullToRefresh,
@@ -203,7 +204,12 @@ class _UserScreenState extends State<UserScreen>
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 1120),
                     child: Padding(
-                      padding: EdgeInsets.all(spacing),
+                      padding: EdgeInsets.fromLTRB(
+                        spacing,
+                        spacing,
+                        spacing,
+                        spacing + 96,
+                      ),
                       child: wide
                           ? Row(
                               crossAxisAlignment: CrossAxisAlignment.start,

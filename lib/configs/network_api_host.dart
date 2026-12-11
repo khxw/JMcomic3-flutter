@@ -130,6 +130,7 @@ Future<bool> _performApiHostRotation() async {
   }
   _lastApiRotationAttemptAt = now;
   final current = _apiHost.toLowerCase();
+  _markApiHostFailure(_apiHost);
   final candidates = _probeableApiHosts(_apiList
       .where((host) => host.toLowerCase() != current)
       .toList(growable: false));

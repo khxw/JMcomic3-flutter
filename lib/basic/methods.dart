@@ -880,6 +880,7 @@ class Methods {
     SortBy sortBy,
     int page, {
     bool forceRefresh = false,
+    bool recoverEmptyFirstPage = false,
   }) async {
     final normalizedSlug = slug.trim();
     final cacheKey = "$normalizedSlug|${sortBy.value}|$page";
@@ -890,11 +891,15 @@ class Methods {
     if (!forceRefresh &&
         current != null &&
         (nowMs - current.createdAtMs) <= _comicsCacheTtl.inMilliseconds) {
-      return _decodeEntityResponse(
+      final decoded = _decodeEntityResponse(
         current.value,
         "comics",
         ComicsResponse.fromJson,
       );
+      if (!recoverEmptyFirstPage || page != 1 || decoded.content.isNotEmpty) {
+        return decoded;
+      }
+      _comicsCache.remove(cacheKey);
     }
     if (!forceRefresh && persistentKey != null) {
       final persisted = await _loadPersistentCache(
@@ -908,35 +913,65 @@ class Methods {
             "comics",
             ComicsResponse.fromJson,
           );
-          _comicsCache[cacheKey] = _CacheEntry(persisted, nowMs);
-          debugPrient("[api-cache-disk-hit] method=comics key=$cacheKey");
-          return decoded;
+          if (recoverEmptyFirstPage && page == 1 && decoded.content.isEmpty) {
+            await _removePersistentCache(persistentKey);
+          } else {
+            _comicsCache[cacheKey] = _CacheEntry(persisted, nowMs);
+            debugPrient("[api-cache-disk-hit] method=comics key=$cacheKey");
+            return decoded;
+          }
         } catch (_) {
           // Ignore an incompatible cache and fetch a fresh response.
         }
       }
     }
-    final rsp = await _loadCachedString(
-      cacheKey: cacheKey,
-      ttl: _comicsCacheTtl,
-      cache: _comicsCache,
-      inflight: _comicsInflight,
-      loader: () async {
-        final value = await _invoke("comics", {
-          "categories_slug": normalizedSlug,
-          "sort_by": sortBy.value,
-          "page": page,
-        });
-        if (persistentKey != null) {
-          await _savePersistentCache(persistentKey, value);
-        }
-        return value;
-      },
-      allowStaleOnError: true,
-      forceRefresh: forceRefresh,
-      debugName: "comics",
+    Future<ComicsResponse> load({required bool refresh}) async {
+      final rsp = await _loadCachedString(
+        cacheKey: cacheKey,
+        ttl: _comicsCacheTtl,
+        cache: _comicsCache,
+        inflight: _comicsInflight,
+        loader: () async {
+          final value = await _invoke("comics", {
+            "categories_slug": normalizedSlug,
+            "sort_by": sortBy.value,
+            "page": page,
+          });
+          if (persistentKey != null) {
+            await _savePersistentCache(persistentKey, value);
+          }
+          return value;
+        },
+        allowStaleOnError: true,
+        forceRefresh: refresh,
+        debugName: "comics",
+      );
+      return _decodeEntityResponse(rsp, "comics", ComicsResponse.fromJson);
+    }
+
+    var decoded = await load(refresh: forceRefresh);
+    if (!recoverEmptyFirstPage || page != 1 || decoded.content.isNotEmpty) {
+      return decoded;
+    }
+
+    _comicsCache.remove(cacheKey);
+    if (persistentKey != null) {
+      await _removePersistentCache(persistentKey);
+    }
+    AppLog.add(
+      '[api] comics returned an empty first page for "$normalizedSlug"; '
+      'retrying with another API route',
+      level: AppLogLevel.warning,
     );
-    return _decodeEntityResponse(rsp, "comics", ComicsResponse.fromJson);
+    final observedApiRouteVersion = apiRouteVersion;
+    if (!await _rotateApiHost(observedApiRouteVersion)) {
+      return decoded;
+    }
+    decoded = await load(refresh: true);
+    if (decoded.content.isEmpty && persistentKey != null) {
+      await _removePersistentCache(persistentKey);
+    }
+    return decoded;
   }
 
   Future<ComicsResponse> comicSearch(

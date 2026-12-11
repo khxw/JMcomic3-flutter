@@ -179,6 +179,7 @@ class _HomeFeedState extends State<_HomeFeed> {
       sortByNew,
       1,
       forceRefresh: forceRefresh,
+      recoverEmptyFirstPage: true,
     );
   });
 

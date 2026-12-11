@@ -123,7 +123,12 @@ Future<void> _prefetchHome() async {
   try {
     await Future.wait<dynamic>([
       methods.categories(),
-      methods.comics("latest", sortByNew, 1),
+      methods.comics(
+        "latest",
+        sortByNew,
+        1,
+        recoverEmptyFirstPage: true,
+      ),
     ]);
   } catch (_) {
     // The browser page owns the visible retry/error state.

@@ -195,38 +195,33 @@ class _BookshelfScreenState extends State<BookshelfScreen> {
           if (!online) const SizedBox(width: 6),
         ],
       ),
-      body: Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.paddingOf(context).bottom,
-        ),
-        child: Column(
-          children: [
-            if (signedIn)
-              _ShelfSectionSwitcher(
-                section: _section,
-                onChanged: (section) {
-                  if (_section != section) {
-                    setState(() => _section = section);
-                  }
-                },
-              ),
-            Expanded(
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 180),
-                child: online
-                    ? _buildOnlineBody(context)
-                    : KeyedSubtree(
-                        key: const ValueKey('bookshelf-local-content'),
-                        child: RefreshIndicator(
-                          key: const ValueKey('bookshelf-refresh-indicator'),
-                          onRefresh: () => _load(force: true),
-                          child: _buildBody(context),
-                        ),
-                      ),
-              ),
+      body: Column(
+        children: [
+          if (signedIn)
+            _ShelfSectionSwitcher(
+              section: _section,
+              onChanged: (section) {
+                if (_section != section) {
+                  setState(() => _section = section);
+                }
+              },
             ),
-          ],
-        ),
+          Expanded(
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 180),
+              child: online
+                  ? _buildOnlineBody(context)
+                  : KeyedSubtree(
+                      key: const ValueKey('bookshelf-local-content'),
+                      child: RefreshIndicator(
+                        key: const ValueKey('bookshelf-refresh-indicator'),
+                        onRefresh: () => _load(force: true),
+                        child: _buildBody(context),
+                      ),
+                    ),
+            ),
+          ),
+        ],
       ),
     );
   }
