@@ -15,6 +15,7 @@ import 'package:jmcomic3/basic/log.dart';
 import 'package:jmcomic3/basic/methods.dart';
 import 'package:jmcomic3/configs/reader_controller_type.dart';
 import 'package:jmcomic3/configs/reader_direction.dart';
+import 'package:jmcomic3/configs/reader_info_bar.dart';
 import 'package:jmcomic3/configs/reader_preload.dart';
 import 'package:jmcomic3/configs/reader_slider_position.dart';
 import 'package:jmcomic3/configs/reader_type.dart';
@@ -1161,22 +1162,24 @@ abstract class _ComicReaderState extends State<_ComicReader>
       backgroundColor: Colors.black,
       body: Stack(children: [
         Positioned.fill(child: _buildViewer()),
-        Positioned(
-          left: 12,
-          bottom:
-              (_fullScreen || sideSlider ? 12 : _bottomControlsHeight + 12) +
-                  MediaQuery.paddingOf(context).bottom,
-          child: IgnorePointer(
-            child: _ReaderInfoBar(
-              currentPage: _displayChapterPageIndex + 1,
-              totalPages: _displayChapterPageCount,
-              network: widget.systemStatus?['network']?.toString() ?? 'unknown',
-              battery: (widget.systemStatus?['battery'] as int?) ?? -1,
-              charging: widget.systemStatus?['charging'] == true,
-              time: widget.readerClock ?? DateTime.now(),
+        if (currentReaderInfoBarVisible)
+          Positioned(
+            left: 12,
+            bottom:
+                (_fullScreen || sideSlider ? 12 : _bottomControlsHeight + 12) +
+                    MediaQuery.paddingOf(context).bottom,
+            child: IgnorePointer(
+              child: _ReaderInfoBar(
+                currentPage: _displayChapterPageIndex + 1,
+                totalPages: _displayChapterPageCount,
+                network:
+                    widget.systemStatus?['network']?.toString() ?? 'unknown',
+                battery: (widget.systemStatus?['battery'] as int?) ?? -1,
+                charging: widget.systemStatus?['charging'] == true,
+                time: widget.readerClock ?? DateTime.now(),
+              ),
             ),
           ),
-        ),
         if (!_fullScreen)
           Positioned(
             top: 0,

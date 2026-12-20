@@ -20,7 +20,7 @@ identity allows the modified app and upstream JMComic3 to be installed together.
 
 ## Current release
 
-**v1.8.228+357** · Android ARM64 · API 24+
+**v1.8.229+358** · Android ARM64 · API 24+
 
 - [Latest GitHub Release](https://github.com/khxw/JMcomic3-flutter/releases/latest)
 - [Changelog](CHANGELOG.md)
@@ -39,7 +39,7 @@ identity allows the modified app and upstream JMComic3 to be installed together.
 
 | File | Purpose |
 | --- | --- |
-| `JMComic3-Mod-v1.8.228-arm64-v8a-release.apk` | Android ARM64 devices |
+| `JMComic3-Mod-v1.8.229-arm64-v8a-release.apk` | Android ARM64 devices |
 | `SHA256SUMS.txt` | APK integrity verification |
 
 This fork currently publishes only an **Android ARM64 APK**. ARM32, Windows,
@@ -88,6 +88,11 @@ Back up bookshelf, history, and download settings before upgrading.
   square input fields and the custom DoH address fields.
 - Fixed the first save after changing the DoH operating mode still returning
   the previous configuration; a mode change now takes effect with one save.
+- Added an Info bar switch to the reader settings, allowing the lower-left
+  reading status bar to be hidden or restored at any time.
+- Added blocked search words: enter terms on separate lines or with commas to
+  filter search results by title, author, description and tags, and hide
+  matching search-tag suggestions.
 - Bottom navigation keeps a single sliding indicator with lighter page transitions.
 - Full release notes are shown consistently in the startup prompt and Updates page.
 - Login API 404, HTML, and network failures now rotate to another API route;
@@ -162,13 +167,13 @@ Back up bookshelf, history, and download settings before upgrading.
 PowerShell verification:
 
 ```powershell
-Get-FileHash .\JMComic3-Mod-v1.8.228-arm64-v8a-release.apk -Algorithm SHA256
+Get-FileHash .\JMComic3-Mod-v1.8.229-arm64-v8a-release.apk -Algorithm SHA256
 ```
 
 Current APK SHA-256:
 
 ```text
-C9AA9E281FDE9817E15BA0F2B68CCF50398CE71241F0DE3E96B4019DCB776ECB
+C67C10D6D2E57D1ED05F453B0C15BDBD560EFB5BB127542A722E4B3C15BED4EA
 ```
 
 ## Build

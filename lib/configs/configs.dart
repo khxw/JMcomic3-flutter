@@ -41,9 +41,11 @@ import 'network_api_host.dart';
 import 'network_cdn_host.dart';
 import 'reader_controller_type.dart';
 import 'reader_direction.dart';
+import 'reader_info_bar.dart';
 import 'reader_preload.dart';
 import 'reader_slider_position.dart';
 import 'reader_type.dart';
+import 'search_blocked_words.dart';
 import 'versions.dart';
 import 'login.dart';
 import 'pager_controller_mode.dart';
@@ -70,6 +72,7 @@ Future initConfigs(BuildContext context) async {
     initReaderType(),
     initReaderDirection(),
     initReaderControllerType(),
+    initReaderInfoBar(),
     initReaderPreload(),
     initReaderSliderPosition(),
     initPagerColumnCount(),
@@ -91,6 +94,7 @@ Future initConfigs(BuildContext context) async {
     initExportRename(),
     initDisplayJmcode(),
     initSearchTitleWords(),
+    initSearchBlockedWords(),
     initCategoriesSort(),
     initFontSizeAdjust(),
     initAppOrientation(),

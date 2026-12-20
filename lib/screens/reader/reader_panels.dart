@@ -261,6 +261,15 @@ class _SettingPanelState extends State<_SettingPanel> {
                     if (mounted) setState(() {});
                   },
                 ),
+                _settingSwitchCard(
+                  icon: Icons.info_outline_rounded,
+                  label: context.l10n.tr('信息条', en: 'Info bar'),
+                  value: currentReaderInfoBarVisible,
+                  onChanged: (value) async {
+                    await setReaderInfoBarVisible(value);
+                    if (mounted) setState(() {});
+                  },
+                ),
               ],
             ),
           ),
@@ -323,6 +332,63 @@ class _SettingPanelState extends State<_SettingPanel> {
                       ),
                     ),
                   ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _settingSwitchCard({
+    required IconData icon,
+    required String label,
+    required bool value,
+    required ValueChanged<bool> onChanged,
+  }) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Material(
+      key: const ValueKey('reader-info-bar-switch-card'),
+      color: Colors.white.withValues(alpha: .065),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => onChanged(!value),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
+          child: Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: scheme.primary.withValues(alpha: .12),
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: Icon(icon, size: 19, color: scheme.primary),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Transform.scale(
+                scale: .78,
+                child: Switch.adaptive(
+                  key: const ValueKey('reader-info-bar-switch'),
+                  value: value,
+                  onChanged: onChanged,
                 ),
               ),
             ],

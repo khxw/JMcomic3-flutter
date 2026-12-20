@@ -441,6 +441,15 @@ class _StreamPagerState extends State<_StreamPager> {
   @override
   Widget build(BuildContext context) {
     _scheduleViewportCheck();
+    final exhausted = _loadedPages > 0 &&
+        _joinSuccess &&
+        !_joining &&
+        (_reachedEnd || _nextPage > _maxPage);
+    if (exhausted && _data.isEmpty) {
+      return Center(
+        child: Text(context.l10n.noContentAvailable),
+      );
+    }
     final loadingCard = _buildLoadingCard();
     return Column(
       children: [
