@@ -29,19 +29,19 @@ identity allows the modified app and upstream JMComic3 to be installed together.
 
 ### This update
 
-- Replaced local blocked search words with account-level blocked tags: select
-  tags from the official list, save according to the service's eligibility and
-  cooldown state, and clear content caches after a confirmed save.
-- Kept the modified fork's compact settings-page layout for blocked tags,
-  grouping account status and tag selection into separate cards.
-- Moved the Blocked tags card into Common settings.
-- Fixed the comic detail action bar moving upward when the group-name dialog opens the keyboard.
-- Fixed the open-source license search field jumping upward as the Core components section hides during filtering.
-- When tag blocking causes a whole page of repeated comics, the list skips a
-  few duplicate pages automatically and offers a manual next-page action after
-  several pages add nothing new.
-- Fixed the reader Info bar toggle card width by rendering it as a full-width
-  row.
+- Added blocked tags.
+- Standardized text fields on a 16 px borderless rounded style, fixing square
+  input fields and the custom DoH address fields.
+- Fixed the first save after changing the DoH operating mode still using the
+  previous configuration; a mode change now takes effect with one save.
+- Added an Info bar switch to the reader settings, allowing the lower-left
+  reading status bar to be hidden or restored at any time.
+- When tag blocking causes duplicate comics, the list filters them automatically
+  and offers manual next-page loading after several pages add nothing new.
+- Fixed the comic detail action bar moving upward with the keyboard when the
+  group-name dialog is open.
+- Fixed the open-source license search field jumping upward when the Core
+  components section hides during filtering.
 
 ## Download
 
