@@ -414,7 +414,10 @@ async fn dispatch(request: InvokeRequest) -> InvokeResponse {
                 }
             }
             match reset_client_preserving_cookie(&state) {
-                Ok(()) => doh_config_response(&state),
+                Ok(()) => match crate::ffi::state() {
+                    Ok(updated_state) => doh_config_response(&updated_state),
+                    Err(error) => InvokeResponse::error(error),
+                },
                 Err(error) => InvokeResponse::error(error),
             }
         }
