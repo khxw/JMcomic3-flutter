@@ -67,6 +67,10 @@ ThemeData _buildAppTheme(ColorScheme scheme, Brightness brightness) {
   final baseTextTheme =
       brightness == Brightness.light ? typography.black : typography.white;
   final textTheme = _buildTextTheme(baseTextTheme, scheme);
+  const inputBorder = OutlineInputBorder(
+    borderRadius: BorderRadius.all(Radius.circular(16)),
+    borderSide: BorderSide.none,
+  );
   final overlayStyle = brightness == Brightness.dark
       ? const SystemUiOverlayStyle(
           statusBarColor: Colors.transparent,
@@ -184,9 +188,12 @@ ThemeData _buildAppTheme(ColorScheme scheme, Brightness brightness) {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: scheme.surfaceVariant,
-      border: InputBorder.none,
-      enabledBorder: InputBorder.none,
-      focusedBorder: InputBorder.none,
+      border: inputBorder,
+      enabledBorder: inputBorder,
+      focusedBorder: inputBorder,
+      disabledBorder: inputBorder,
+      errorBorder: inputBorder,
+      focusedErrorBorder: inputBorder,
       labelStyle:
           textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
     ),

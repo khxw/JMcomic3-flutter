@@ -22,6 +22,23 @@ void main() {
       expect(theme.tabBarTheme.labelStyle!.fontWeight, FontWeight.w400);
       expect(theme.colorScheme.outline.a, greaterThan(0));
       expect(theme.colorScheme.outlineVariant.a, greaterThan(0));
+      final inputBorders = <InputBorder?>[
+        theme.inputDecorationTheme.border,
+        theme.inputDecorationTheme.enabledBorder,
+        theme.inputDecorationTheme.focusedBorder,
+        theme.inputDecorationTheme.disabledBorder,
+        theme.inputDecorationTheme.errorBorder,
+        theme.inputDecorationTheme.focusedErrorBorder,
+      ];
+      for (final border in inputBorders) {
+        expect(
+          border,
+          const OutlineInputBorder(
+            borderRadius: BorderRadius.all(Radius.circular(16)),
+            borderSide: BorderSide.none,
+          ),
+        );
+      }
     });
 
     testWidgets(

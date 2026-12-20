@@ -10,7 +10,7 @@ JMComic3 并存安装。
 
 ## 当前版本
 
-**v1.8.226+355** · Android ARM64 · API 24+
+**v1.8.227+356** · Android ARM64 · API 24+
 
 - 最新发布：[GitHub Releases](https://github.com/khxw/JMcomic3-flutter/releases/latest)
 - 完整更新记录：[CHANGELOG.md](https://github.com/khxw/JMcomic3-flutter/blob/main/CHANGELOG.md)
@@ -26,7 +26,7 @@ JMComic3 并存安装。
 
 | 文件 | 用途 |
 | --- | --- |
-| `JMComic3-Mod-v1.8.226-arm64-v8a-release.apk` | 适用于支持 ARM64 的 Android 设备 |
+| `JMComic3-Mod-v1.8.227-arm64-v8a-release.apk` | 适用于支持 ARM64 的 Android 设备 |
 | `SHA256SUMS.txt` | 校验 APK 文件完整性 |
 
 当前 Fork 只发布 **Android ARM64 APK**。本仓库没有为这个修改版提供 ARM32、
@@ -60,6 +60,7 @@ Windows 或 AAB 安装包。
 - 阅读信息条：左下角显示章节进度、网络状态、电量百分比和当前时间。
 - 新增应用内开源许可页面，支持组件搜索和完整许可证查看。
 - 沿用上游 JMComic3 Flutter 的 MIT License，并在应用内开源许可页展示项目许可证。
+- 统一全局输入框为 16px 圆角无描边样式，修复部分输入框和 DoH 自定义地址框变方的问题。
 - 底部导航只保留一个滑动指示器，并优化页面切换动画。
 - 首页更新提醒与独立更新页统一显示完整更新日志。
 - 登录接口返回 404、HTML 或网络错误时自动切换 API 线路，全部线路不可用时只显示简短提示。
@@ -108,13 +109,13 @@ Windows 或 AAB 安装包。
 Windows PowerShell 校验示例：
 
 ```powershell
-Get-FileHash .\JMComic3-Mod-v1.8.226-arm64-v8a-release.apk -Algorithm SHA256
+Get-FileHash .\JMComic3-Mod-v1.8.227-arm64-v8a-release.apk -Algorithm SHA256
 ```
 
 当前 APK SHA-256：
 
 ```text
-ACE0AA60B410CB0A71DEE50109732567BC97B89E749E0B4557EB2A05F312422E
+7A700EF1D9FFAF971811153F67F1A58FC55D92A32F9B411DFFA4299F08B465B2
 ```
 
 ## 构建
