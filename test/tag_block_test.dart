@@ -140,6 +140,7 @@ Future<BuildContext> _mount(
   String locale = 'en',
   bool dark = false,
   double textScale = 1,
+  bool settle = true,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
@@ -183,12 +184,25 @@ Future<BuildContext> _mount(
   await tester.pumpAndSettle();
   await tester.tap(find.text('Open'));
   await tester.pump();
-  await tester.pump(const Duration(milliseconds: 350));
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump(const Duration(milliseconds: 350));
+  }
   return context;
 }
 
 Future<void> _selectAndReview(WidgetTester tester) async {
-  await tester.tap(find.widgetWithText(FilterChip, '冒险'));
+  final chip = find.widgetWithText(FilterChip, '冒险');
+  await tester.scrollUntilVisible(
+    chip,
+    240,
+    scrollable: find.descendant(
+      of: find.byType(ListView),
+      matching: find.byType(Scrollable),
+    ),
+  );
+  await tester.tap(chip);
   await tester.pumpAndSettle();
   await tester.tap(find.text('Review and save'));
   await tester.pumpAndSettle();
@@ -349,7 +363,7 @@ void main() {
     tester,
   ) async {
     fixture.readGate = Completer<void>();
-    final context = await _mount(tester);
+    final context = await _mount(tester, settle: false);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     Navigator.of(context).pop();
     await tester.pumpAndSettle();
