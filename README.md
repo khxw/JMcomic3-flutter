@@ -10,7 +10,7 @@ JMComic3 并存安装。
 
 ## 当前版本
 
-**v1.8.234+363** · Android ARM64 · API 24+
+**v1.8.235+364** · Android ARM64 · API 24+
 
 - 最新发布：[GitHub Releases](https://github.com/khxw/JMcomic3-flutter/releases/latest)
 - 完整更新记录：[CHANGELOG.md](https://github.com/khxw/JMcomic3-flutter/blob/main/CHANGELOG.md)
@@ -22,6 +22,7 @@ JMComic3 并存安装。
 - 将本地“搜索屏蔽词”替换为账号级“标签屏蔽”：从官方列表选择要屏蔽的标签，按服务端返回的修改资格和冷却时间保存，并在保存后清除内容缓存。
 - 标签屏蔽页面沿用当前修改版的紧凑设置子页布局，将账号状态和标签选择分组显示。
 - 将“标签屏蔽”功能卡片移动到“常用设置”分区。
+- 修复漫画详情页打开分组输入弹窗时，底部下载、书架、收藏和继续阅读操作栏随键盘上移的问题。
 - 启用标签屏蔽后，如果接口返回整页重复漫画，列表会先自动跳过少量重复页；连续多页无新增时可手动继续下一页。
 - 修复漫画阅读页“信息条”开关卡片宽度不足的问题，改为完整宽度行展示。
 
@@ -29,7 +30,7 @@ JMComic3 并存安装。
 
 | 文件 | 用途 |
 | --- | --- |
-| `JMComic3-Mod-v1.8.234-arm64-v8a-release.apk` | 适用于支持 ARM64 的 Android 设备 |
+| `JMComic3-Mod-v1.8.235-arm64-v8a-release.apk` | 适用于支持 ARM64 的 Android 设备 |
 | `SHA256SUMS.txt` | 校验 APK 文件完整性 |
 
 当前 Fork 只发布 **Android ARM64 APK**。本仓库没有为这个修改版提供 ARM32、
@@ -115,13 +116,13 @@ Windows 或 AAB 安装包。
 Windows PowerShell 校验示例：
 
 ```powershell
-Get-FileHash .\JMComic3-Mod-v1.8.234-arm64-v8a-release.apk -Algorithm SHA256
+Get-FileHash .\JMComic3-Mod-v1.8.235-arm64-v8a-release.apk -Algorithm SHA256
 ```
 
 当前 APK SHA-256：
 
 ```text
-FBC33D25A79F5FD74DD899AB0D3F5AA8C926E40A4B9C23223CF72ADDB3773F3F
+43B80996A2A0F25C9888C4BECB7AD8B0071C69FE6189B5407FEA7C144778DC44
 ```
 
 ## 构建

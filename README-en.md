@@ -20,7 +20,7 @@ identity allows the modified app and upstream JMComic3 to be installed together.
 
 ## Current release
 
-**v1.8.234+363** · Android ARM64 · API 24+
+**v1.8.235+364** · Android ARM64 · API 24+
 
 - [Latest GitHub Release](https://github.com/khxw/JMcomic3-flutter/releases/latest)
 - [Changelog](CHANGELOG.md)
@@ -35,6 +35,7 @@ identity allows the modified app and upstream JMComic3 to be installed together.
 - Kept the modified fork's compact settings-page layout for blocked tags,
   grouping account status and tag selection into separate cards.
 - Moved the Blocked tags card into Common settings.
+- Fixed the comic detail action bar moving upward when the group-name dialog opens the keyboard.
 - When tag blocking causes a whole page of repeated comics, the list skips a
   few duplicate pages automatically and offers a manual next-page action after
   several pages add nothing new.
@@ -45,7 +46,7 @@ identity allows the modified app and upstream JMComic3 to be installed together.
 
 | File | Purpose |
 | --- | --- |
-| `JMComic3-Mod-v1.8.234-arm64-v8a-release.apk` | Android ARM64 devices |
+| `JMComic3-Mod-v1.8.235-arm64-v8a-release.apk` | Android ARM64 devices |
 | `SHA256SUMS.txt` | APK integrity verification |
 
 This fork currently publishes only an **Android ARM64 APK**. ARM32, Windows,
@@ -172,13 +173,13 @@ Back up bookshelf, history, and download settings before upgrading.
 PowerShell verification:
 
 ```powershell
-Get-FileHash .\JMComic3-Mod-v1.8.234-arm64-v8a-release.apk -Algorithm SHA256
+Get-FileHash .\JMComic3-Mod-v1.8.235-arm64-v8a-release.apk -Algorithm SHA256
 ```
 
 Current APK SHA-256:
 
 ```text
-FBC33D25A79F5FD74DD899AB0D3F5AA8C926E40A4B9C23223CF72ADDB3773F3F
+43B80996A2A0F25C9888C4BECB7AD8B0071C69FE6189B5407FEA7C144778DC44
 ```
 
 ## Build

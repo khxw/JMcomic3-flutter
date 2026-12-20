@@ -444,6 +444,7 @@ class _ComicInfoScreenState extends State<ComicInfoScreen> {
               : null;
           return Scaffold(
             backgroundColor: background,
+            resizeToAvoidBottomInset: false,
             appBar: AppBar(
               backgroundColor: background,
               surfaceTintColor: Colors.transparent,

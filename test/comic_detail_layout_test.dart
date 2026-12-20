@@ -1411,6 +1411,24 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('bottom action bar stays anchored while keyboard is open', (
+    tester,
+  ) async {
+    final fixture = await _prepare(tester);
+    await _mount(tester, fixture);
+
+    final action = _key('download');
+    final before = tester.getRect(action);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 280);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pump();
+    final after = tester.getRect(action);
+
+    expect(after.top, closeTo(before.top, .1));
+    expect(after.bottom, closeTo(before.bottom, .1));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('account favorite is hidden for guests', (tester) async {
     final fixture = await _prepare(tester);
     await _mount(tester, fixture);
