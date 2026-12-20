@@ -49,6 +49,7 @@ const API_HOST_LIST_MAX_AGE_SECS: i64 = 12 * 60 * 60;
 const API_HOST_LIST_RETRY_SECS: i64 = 6 * 60 * 60;
 const BOOKSHELF_UPDATE_BATCH_MAX_ITEMS: usize = 64;
 const BOOKSHELF_UPDATE_BATCH_CONCURRENCY: usize = 8;
+const ACCOUNT_UID_KEY: &str = "account_uid";
 
 #[derive(Clone)]
 struct BackendState {
@@ -721,8 +722,31 @@ async fn dispatch(request: InvokeRequest) -> InvokeResponse {
             login_response(&state, &username, &password).await
         }
         "refresh_login" => refresh_login_response(&state).await,
+        "tag_block" => match current_account_uid(&state).await {
+            Ok(uid) => result_value(state.client.tag_block(uid).await),
+            Err(error) => InvokeResponse::error(error),
+        },
+        "set_tag_block" => {
+            let (tags, expected_uid) = match tag_block_params(&params) {
+                Ok(params) => params,
+                Err(error) => return InvokeResponse::error(error),
+            };
+            let current_uid = match current_account_uid(&state).await {
+                Ok(uid) => uid,
+                Err(error) => return InvokeResponse::error(error),
+            };
+            if current_uid != expected_uid {
+                return InvokeResponse::error("Account changed while this request was in progress");
+            }
+            result_value(state.client.set_tag_block(&tags, current_uid).await)
+        }
         "logout" => {
-            for key in ["cookie", "last_login_username", "load_username"] {
+            for key in [
+                "cookie",
+                "last_login_username",
+                "load_username",
+                ACCOUNT_UID_KEY,
+            ] {
                 let _ = state.store.save(key, "");
             }
             match reset_client() {
@@ -1596,6 +1620,7 @@ async fn pre_login_response(state: &BackendState) -> InvokeResponse {
         match state.client.user_profile().await {
             Ok(self_info) => {
                 let _ = state.store.save("cookie", &cookie);
+                remember_account_uid(state, &self_info);
                 return InvokeResponse::success_value(&json!({
                     "pre_set": true,
                     "pre_login": true,
@@ -1610,6 +1635,7 @@ async fn pre_login_response(state: &BackendState) -> InvokeResponse {
         match state.client.login(&username, &password).await {
             Ok(self_info) => {
                 preserve_login_credentials(state, &username);
+                remember_account_uid(state, &self_info);
                 return InvokeResponse::success_value(&json!({
                     "pre_set": true,
                     "pre_login": true,
@@ -1678,6 +1704,90 @@ fn first_non_empty_property(store: &PropertyStore, keys: &[&str]) -> String {
         .unwrap_or_default()
 }
 
+fn account_uid_from_profile(profile: &Value) -> Option<u64> {
+    match profile.get("uid") {
+        Some(Value::Number(value)) => value.as_u64().filter(|uid| *uid > 0),
+        Some(Value::String(value)) => value.trim().parse::<u64>().ok().filter(|uid| *uid > 0),
+        _ => None,
+    }
+}
+
+fn remember_account_uid(state: &BackendState, profile: &Value) {
+    if let Some(uid) = account_uid_from_profile(profile) {
+        let _ = state.store.save(ACCOUNT_UID_KEY, &uid.to_string());
+    }
+}
+
+async fn current_account_uid(state: &BackendState) -> Result<u64, String> {
+    if let Ok(uid) = state.store.load(ACCOUNT_UID_KEY).and_then(|value| {
+        value.trim().parse::<u64>().map_err(|error| {
+            crate::error::BackendError::Config(format!("invalid account uid: {error}"))
+        })
+    }) {
+        if uid > 0 {
+            return Ok(uid);
+        }
+    }
+
+    let cookie = state.store.load("cookie").unwrap_or_default();
+    if cookie.trim().is_empty() {
+        return Err("请先登录".into());
+    }
+    state
+        .client
+        .add_cookie_header(&cookie, &state.client.api_base_url());
+    match state.client.user_profile().await {
+        Ok(profile) => {
+            let uid = account_uid_from_profile(&profile)
+                .ok_or_else(|| "Invalid login response: missing account uid".to_string())?;
+            let _ = state.store.save(ACCOUNT_UID_KEY, &uid.to_string());
+            Ok(uid)
+        }
+        Err(error) => Err(error.to_string()),
+    }
+}
+
+fn tag_block_params(params: &Value) -> Result<(Vec<String>, u64), String> {
+    let confirmed = match params.get("confirmed") {
+        Some(Value::Bool(value)) => *value,
+        Some(Value::Number(value)) => value.as_i64() == Some(1),
+        Some(Value::String(value)) => {
+            matches!(value.trim().to_ascii_lowercase().as_str(), "1" | "true")
+        }
+        _ => false,
+    };
+    if !confirmed {
+        return Err("Tag blocking requires explicit confirmation".into());
+    }
+
+    let raw_tags = params
+        .get("tags")
+        .and_then(Value::as_array)
+        .ok_or_else(|| "Invalid saved tags".to_string())?;
+    let mut tags = Vec::with_capacity(raw_tags.len());
+    let mut seen = HashSet::new();
+    for value in raw_tags {
+        let tag = value
+            .as_str()
+            .map(str::trim)
+            .filter(|tag| !tag.is_empty())
+            .ok_or_else(|| "Selected tags are invalid; refresh tag-block settings".to_string())?;
+        if !seen.insert(tag.to_string()) {
+            return Err("Selected tags are invalid; refresh tag-block settings".into());
+        }
+        tags.push(tag.to_string());
+    }
+
+    let expected = match params.get("expected_account_generation") {
+        Some(Value::String(value)) => value.trim().parse::<u64>().ok(),
+        Some(Value::Number(value)) => value.as_u64(),
+        _ => None,
+    }
+    .filter(|value| *value > 0)
+    .ok_or_else(|| "Invalid tag-block account generation".to_string())?;
+    Ok((tags, expected))
+}
+
 fn preserve_login_credentials(state: &BackendState, username: &str) {
     let api_url = state.client.api_base_url();
     if let Some(cookie) = state
@@ -1697,6 +1807,7 @@ fn clear_rejected_session(state: &BackendState, message: &str) {
         || message.contains("请先登录");
     if rejected {
         let _ = state.store.save("cookie", "");
+        let _ = state.store.save(ACCOUNT_UID_KEY, "");
         let _ = reset_client();
     }
 }
@@ -1720,6 +1831,7 @@ async fn login_response(state: &BackendState, username: &str, password: &str) ->
             let _ = state.store.save("cookie", &cookie);
             let _ = state.store.save("load_username", username);
             let _ = state.store.save("last_login_username", username);
+            remember_account_uid(state, &self_info);
             InvokeResponse::success_value(&self_info)
         }
         Err(error) => InvokeResponse::error(error.to_string()),
@@ -1749,6 +1861,7 @@ async fn refresh_login_response(state: &BackendState) -> InvokeResponse {
         match state.client.user_profile().await {
             Ok(self_info) => {
                 let _ = state.store.save("cookie", &cookie);
+                remember_account_uid(state, &self_info);
                 return InvokeResponse::success_value(&json!({
                     "refreshed": true,
                     "self_info": self_info,
@@ -1775,6 +1888,7 @@ async fn refresh_login_response(state: &BackendState) -> InvokeResponse {
     match state.client.login(&username, &password).await {
         Ok(self_info) => {
             preserve_login_credentials(state, &username);
+            remember_account_uid(state, &self_info);
             InvokeResponse::success_value(&json!({
                 "refreshed": true,
                 "self_info": self_info,
@@ -2537,5 +2651,46 @@ mod tests {
         assert_eq!(failure["id"], 8);
         assert_eq!(failure["ok"], false);
         assert_eq!(failure["error"], "temporary failure");
+    }
+
+    #[test]
+    fn tag_block_params_require_confirmation_strings_and_an_account_scope() {
+        let (tags, expected) = tag_block_params(&json!({
+            "tags": ["奇幻", "日常"],
+            "confirmed": true,
+            "expected_account_generation": "42"
+        }))
+        .unwrap();
+        assert_eq!(tags, ["奇幻", "日常"]);
+        assert_eq!(expected, 42);
+
+        assert!(tag_block_params(&json!({
+            "tags": ["奇幻"],
+            "confirmed": false,
+            "expected_account_generation": "42"
+        }))
+        .unwrap_err()
+        .contains("explicit confirmation"));
+        assert!(tag_block_params(&json!({
+            "tags": ["奇幻", "奇幻"],
+            "confirmed": true,
+            "expected_account_generation": "42"
+        }))
+        .unwrap_err()
+        .contains("Selected tags are invalid"));
+        assert!(tag_block_params(&json!({
+            "tags": [],
+            "confirmed": true,
+            "expected_account_generation": "0"
+        }))
+        .unwrap_err()
+        .contains("Invalid tag-block account generation"));
+    }
+
+    #[test]
+    fn account_uid_accepts_numeric_and_string_profile_values() {
+        assert_eq!(account_uid_from_profile(&json!({"uid": 42})), Some(42));
+        assert_eq!(account_uid_from_profile(&json!({"uid": "42"})), Some(42));
+        assert_eq!(account_uid_from_profile(&json!({"uid": "0"})), None);
     }
 }

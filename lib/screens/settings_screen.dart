@@ -42,8 +42,8 @@ import 'components/right_click_pop.dart';
 import 'doh_settings_screen.dart';
 import 'init_screen.dart';
 import 'runtime_log_screen.dart';
-import 'search_blocked_words_screen.dart';
 import 'super_resolution_model_screen.dart';
+import 'tag_block_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({Key? key}) : super(key: key);
@@ -486,7 +486,7 @@ class _SettingsState extends State<SettingsScreen> {
                   children: [
                     displayJmcodeSetting(),
                     searchTitleWordsSetting(),
-                    searchBlockedWordsSetting(context),
+                    tagBlockSetting(context),
                     categoriesSortSetting(context),
                     appOrientationWidget(),
                     disableRecommendContentSetting(),

@@ -169,6 +169,77 @@ class _SettingPanelState extends State<_SettingPanel> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final cards = <Widget>[
+      _settingCard(
+        icon: Icons.crop_rounded,
+        label: context.l10n.tr('阅读方向', en: 'Direction'),
+        value: readerDirectionName(currentReaderDirection, context),
+        onPressed: () async {
+          await chooseReaderDirection(context);
+          if (mounted) setState(() {});
+        },
+      ),
+      _settingCard(
+        icon: Icons.view_day_outlined,
+        label: context.l10n.tr('阅读模式', en: 'Layout'),
+        value: readerTypeName(currentReaderType, context),
+        onPressed: () async {
+          await chooseReaderType(context);
+          if (mounted) setState(() {});
+        },
+      ),
+      _settingCard(
+        icon: Icons.control_camera_outlined,
+        label: context.l10n.tr('操作方式', en: 'Controls'),
+        value: currentReaderControllerTypeName(context),
+        onPressed: () async {
+          await chooseReaderControllerType(context);
+          if (mounted) setState(() {});
+        },
+      ),
+      _settingCard(
+        icon: Icons.straighten_rounded,
+        label: context.l10n.tr('进度条位置', en: 'Progress bar'),
+        value: currentReaderSliderPositionName(context),
+        onPressed: () async {
+          await chooseReaderSliderPosition(context);
+          if (mounted) setState(() {});
+        },
+      ),
+      _settingCard(
+        icon: Icons.layers_rounded,
+        label: context.l10n.tr('图片预加载', en: 'Image preload'),
+        value: readerPreloadPagesName(
+          context,
+          currentReaderPreloadPages,
+        ),
+        onPressed: () async {
+          await chooseReaderPreloadPages(context);
+          if (mounted) setState(() {});
+        },
+      ),
+      _settingCard(
+        icon: Icons.arrow_forward_rounded,
+        label: context.l10n.tr('预加载方向', en: 'Preload direction'),
+        value: readerPreloadModeName(
+          context,
+          currentReaderPreloadForwardOnly,
+        ),
+        onPressed: () async {
+          await chooseReaderPreloadMode(context);
+          if (mounted) setState(() {});
+        },
+      ),
+      _settingSwitchCard(
+        icon: Icons.info_outline_rounded,
+        label: context.l10n.tr('信息条', en: 'Info bar'),
+        value: currentReaderInfoBarVisible,
+        onChanged: (value) async {
+          await setReaderInfoBarVisible(value);
+          if (mounted) setState(() {});
+        },
+      ),
+    ];
     return Padding(
       key: const ValueKey('reader-settings-sheet'),
       padding: const EdgeInsets.fromLTRB(14, 16, 14, 18),
@@ -194,83 +265,37 @@ class _SettingPanelState extends State<_SettingPanel> {
           ),
           const SizedBox(height: 14),
           Expanded(
-            child: GridView.count(
-              physics: const BouncingScrollPhysics(),
-              crossAxisCount: 2,
-              mainAxisSpacing: 10,
-              crossAxisSpacing: 10,
-              childAspectRatio: 2.25,
-              children: [
-                _settingCard(
-                  icon: Icons.crop_rounded,
-                  label: context.l10n.tr('阅读方向', en: 'Direction'),
-                  value: readerDirectionName(currentReaderDirection, context),
-                  onPressed: () async {
-                    await chooseReaderDirection(context);
-                    if (mounted) setState(() {});
-                  },
-                ),
-                _settingCard(
-                  icon: Icons.view_day_outlined,
-                  label: context.l10n.tr('阅读模式', en: 'Layout'),
-                  value: readerTypeName(currentReaderType, context),
-                  onPressed: () async {
-                    await chooseReaderType(context);
-                    if (mounted) setState(() {});
-                  },
-                ),
-                _settingCard(
-                  icon: Icons.control_camera_outlined,
-                  label: context.l10n.tr('操作方式', en: 'Controls'),
-                  value: currentReaderControllerTypeName(context),
-                  onPressed: () async {
-                    await chooseReaderControllerType(context);
-                    if (mounted) setState(() {});
-                  },
-                ),
-                _settingCard(
-                  icon: Icons.straighten_rounded,
-                  label: context.l10n.tr('进度条位置', en: 'Progress bar'),
-                  value: currentReaderSliderPositionName(context),
-                  onPressed: () async {
-                    await chooseReaderSliderPosition(context);
-                    if (mounted) setState(() {});
-                  },
-                ),
-                _settingCard(
-                  icon: Icons.layers_rounded,
-                  label: context.l10n.tr('图片预加载', en: 'Image preload'),
-                  value: readerPreloadPagesName(
-                    context,
-                    currentReaderPreloadPages,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                const spacing = 10.0;
+                final cardWidth = (constraints.maxWidth - spacing) / 2;
+                final cardHeight = cardWidth / 2.25;
+                return SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  child: Column(
+                    children: [
+                      Wrap(
+                        spacing: spacing,
+                        runSpacing: spacing,
+                        children: [
+                          for (final card in cards.take(6))
+                            SizedBox(
+                              width: cardWidth,
+                              height: cardHeight,
+                              child: card,
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: spacing),
+                      SizedBox(
+                        width: double.infinity,
+                        height: cardHeight,
+                        child: cards.last,
+                      ),
+                    ],
                   ),
-                  onPressed: () async {
-                    await chooseReaderPreloadPages(context);
-                    if (mounted) setState(() {});
-                  },
-                ),
-                _settingCard(
-                  icon: Icons.arrow_forward_rounded,
-                  label: context.l10n.tr('预加载方向', en: 'Preload direction'),
-                  value: readerPreloadModeName(
-                    context,
-                    currentReaderPreloadForwardOnly,
-                  ),
-                  onPressed: () async {
-                    await chooseReaderPreloadMode(context);
-                    if (mounted) setState(() {});
-                  },
-                ),
-                _settingSwitchCard(
-                  icon: Icons.info_outline_rounded,
-                  label: context.l10n.tr('信息条', en: 'Info bar'),
-                  value: currentReaderInfoBarVisible,
-                  onChanged: (value) async {
-                    await setReaderInfoBarVisible(value);
-                    if (mounted) setState(() {});
-                  },
-                ),
-              ],
+                );
+              },
             ),
           ),
         ],

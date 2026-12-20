@@ -20,7 +20,7 @@ identity allows the modified app and upstream JMComic3 to be installed together.
 
 ## Current release
 
-**v1.8.229+358** · Android ARM64 · API 24+
+**v1.8.231+360** · Android ARM64 · API 24+
 
 - [Latest GitHub Release](https://github.com/khxw/JMcomic3-flutter/releases/latest)
 - [Changelog](CHANGELOG.md)
@@ -29,17 +29,17 @@ identity allows the modified app and upstream JMComic3 to be installed together.
 
 ### This update
 
-- Added the upstream MIT License to the repository root with
-  `Copyright (c) 2026 MrYu-G`.
-- Added a "JMComic3 Mod · MIT" core-component entry to the in-app open-source
-  license center and synchronized the license notices in README, README-en,
-  and REFERENCES.
+- Replaced local blocked search words with account-level blocked tags: select
+  tags from the official list, save according to the service's eligibility and
+  cooldown state, and clear content caches after a confirmed save.
+- Fixed the reader Info bar toggle card width by rendering it as a full-width
+  row.
 
 ## Download
 
 | File | Purpose |
 | --- | --- |
-| `JMComic3-Mod-v1.8.229-arm64-v8a-release.apk` | Android ARM64 devices |
+| `JMComic3-Mod-v1.8.231-arm64-v8a-release.apk` | Android ARM64 devices |
 | `SHA256SUMS.txt` | APK integrity verification |
 
 This fork currently publishes only an **Android ARM64 APK**. ARM32, Windows,
@@ -90,9 +90,8 @@ Back up bookshelf, history, and download settings before upgrading.
   the previous configuration; a mode change now takes effect with one save.
 - Added an Info bar switch to the reader settings, allowing the lower-left
   reading status bar to be hidden or restored at any time.
-- Added blocked search words: enter terms on separate lines or with commas to
-  filter search results by title, author, description and tags, and hide
-  matching search-tag suggestions.
+- Added account-level blocked tags: select official tags to sync with the
+  current account. Eligibility, cooldowns and save results follow the service.
 - Bottom navigation keeps a single sliding indicator with lighter page transitions.
 - Full release notes are shown consistently in the startup prompt and Updates page.
 - Login API 404, HTML, and network failures now rotate to another API route;
@@ -167,13 +166,13 @@ Back up bookshelf, history, and download settings before upgrading.
 PowerShell verification:
 
 ```powershell
-Get-FileHash .\JMComic3-Mod-v1.8.229-arm64-v8a-release.apk -Algorithm SHA256
+Get-FileHash .\JMComic3-Mod-v1.8.231-arm64-v8a-release.apk -Algorithm SHA256
 ```
 
 Current APK SHA-256:
 
 ```text
-C67C10D6D2E57D1ED05F453B0C15BDBD560EFB5BB127542A722E4B3C15BED4EA
+AA0C455A4C22931C4C23B4DDB074412822558746754998EDA34EF49A3A3D54D2
 ```
 
 ## Build

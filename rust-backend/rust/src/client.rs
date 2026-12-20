@@ -164,6 +164,7 @@ enum ApiPath {
     WeeklyInfo,
     Weekly,
     Games,
+    TagBlock,
 }
 
 impl ApiPath {
@@ -186,6 +187,7 @@ impl ApiPath {
             Self::WeeklyInfo => "/week",
             Self::Weekly => "/week/filter",
             Self::Games => "/games",
+            Self::TagBlock => "/tag_block",
         }
     }
 }
@@ -732,6 +734,36 @@ impl JmClient {
         .await
     }
 
+    pub async fn tag_block(&self, account_uid: u64) -> BackendResult<Value> {
+        let value = self.tag_block_raw().await?;
+        normalize_tag_block_state(value, account_uid)
+    }
+
+    pub async fn set_tag_block(&self, tags: &[String], account_uid: u64) -> BackendResult<Value> {
+        let current = self.tag_block_raw().await?;
+        validate_tag_block_change(&current, tags, account_uid)?;
+
+        let response = self
+            .api_json_with_body(
+                Method::POST,
+                ApiPath::TagBlock,
+                None,
+                &json!({ "tags": tags }),
+            )
+            .await?;
+        ensure_tag_block_acknowledged(response)
+    }
+
+    async fn tag_block_raw(&self) -> BackendResult<Value> {
+        self.api_json(
+            Method::GET,
+            ApiPath::TagBlock,
+            Some(json!({ "action": "form" })),
+            None,
+        )
+        .await
+    }
+
     pub async fn http_get_text(&self, url: &str) -> BackendResult<String> {
         let parsed = reqwest::Url::parse(url.trim())
             .map_err(|error| BackendError::Config(format!("invalid HTTP URL: {error}")))?;
@@ -1124,6 +1156,57 @@ impl JmClient {
         decode_api_body(timestamp, body)
     }
 
+    async fn api_json_with_body(
+        &self,
+        method: Method,
+        path: ApiPath,
+        query: Option<Value>,
+        body: &Value,
+    ) -> BackendResult<Value> {
+        let timestamp = unix_timestamp()?;
+        let mut last_error = None;
+        for attempt in 0..=self.inner.config.max_retries {
+            let mut request = self.request(method.clone(), path, timestamp)?;
+            if let Some(query) = query.as_ref() {
+                request = request.query(query);
+            }
+            match request.json(body).send().await {
+                Ok(response) => {
+                    let status = response.status();
+                    let body = response.text().await?;
+                    if status.is_success() {
+                        return decode_api_body(timestamp, body);
+                    }
+                    let retryable = status == StatusCode::TOO_MANY_REQUESTS
+                        || (method == Method::GET && status.is_server_error());
+                    if !retryable || attempt == self.inner.config.max_retries {
+                        return Err(BackendError::HttpStatus {
+                            status: status.as_u16(),
+                            body,
+                        });
+                    }
+                    last_error = Some(BackendError::HttpStatus {
+                        status: status.as_u16(),
+                        body,
+                    });
+                }
+                Err(error) => {
+                    if error.is_connect() || error.is_timeout() {
+                        return Err(BackendError::Http(error));
+                    }
+                    if attempt == self.inner.config.max_retries {
+                        return Err(BackendError::Http(error));
+                    }
+                    last_error = Some(BackendError::Http(error));
+                }
+            }
+            tokio::time::sleep(Duration::from_millis(200 * (attempt as u64 + 1))).await;
+        }
+        Err(last_error.unwrap_or_else(|| {
+            BackendError::InvalidResponse("request retry loop ended unexpectedly".into())
+        }))
+    }
+
     async fn api_write_json(
         &self,
         method: Method,
@@ -1221,6 +1304,246 @@ fn comment_form(album_id: i64, comment: &str, parent_comment_id: Option<i64>) ->
         form.insert("comment_id".into(), json!(comment_id));
     }
     Value::Object(form)
+}
+
+fn tag_block_flag(value: Option<&Value>, field: &str) -> BackendResult<bool> {
+    match value {
+        Some(Value::Bool(value)) => Ok(*value),
+        Some(Value::Number(value)) if value.as_i64() == Some(1) => Ok(true),
+        Some(Value::Number(value)) if value.as_i64() == Some(0) => Ok(false),
+        Some(Value::String(value)) if value.trim() == "1" => Ok(true),
+        Some(Value::String(value)) if value.trim() == "0" => Ok(false),
+        _ => Err(BackendError::InvalidResponse(format!(
+            "Invalid tag-block response: invalid {field}"
+        ))),
+    }
+}
+
+fn tag_block_level(value: Option<&Value>) -> BackendResult<i64> {
+    let level = match value {
+        Some(Value::Number(value)) => value.as_i64(),
+        Some(Value::String(value)) => value.trim().parse::<i64>().ok(),
+        _ => None,
+    };
+    match level {
+        Some(level) if level >= 0 => Ok(level),
+        _ => Err(BackendError::InvalidResponse(
+            "Invalid tag-block response: invalid level".into(),
+        )),
+    }
+}
+
+fn tag_block_display_text(value: Option<&Value>) -> String {
+    match value {
+        None | Some(Value::Null) => String::new(),
+        Some(Value::String(value)) => value.trim().to_string(),
+        Some(Value::Number(value)) => value.to_string(),
+        _ => String::new(),
+    }
+}
+
+fn normalize_tag_block_state(value: Value, account_uid: u64) -> BackendResult<Value> {
+    let object = value.as_object().ok_or_else(|| {
+        BackendError::InvalidResponse("Invalid tag-block response: expected object".into())
+    })?;
+    let level_ok = tag_block_flag(object.get("level_ok"), "level_ok")?;
+    let editable = tag_block_flag(object.get("editable"), "editable")?;
+    let level = tag_block_level(object.get("level"))?;
+
+    let raw_options = object
+        .get("tag_list")
+        .and_then(Value::as_array)
+        .ok_or_else(|| {
+            BackendError::InvalidResponse("Invalid tag-block response: missing tag_list".into())
+        })?;
+    let raw_saved = object
+        .get("saved_tags")
+        .and_then(Value::as_array)
+        .ok_or_else(|| {
+            BackendError::InvalidResponse("Invalid tag-block response: missing saved_tags".into())
+        })?;
+
+    let mut keys = HashSet::new();
+    let mut blocked = HashSet::new();
+    let mut options = Vec::with_capacity(raw_options.len());
+    for entry in raw_options {
+        let entry = entry.as_object().ok_or_else(|| {
+            BackendError::InvalidResponse("Invalid tag-block response: invalid tag".into())
+        })?;
+        let tag = entry
+            .get("tag")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .trim();
+        let label = entry
+            .get("tag_label")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .trim();
+        if tag.is_empty() || label.is_empty() || !keys.insert(tag.to_string()) {
+            return Err(BackendError::InvalidResponse(
+                "Invalid tag-block response: duplicate tag".into(),
+            ));
+        }
+        let is_blocked = tag_block_flag(entry.get("blocked"), "tag")?;
+        if is_blocked {
+            blocked.insert(tag.to_string());
+        }
+        options.push(json!({
+            "tag": tag,
+            "tag_label": label,
+            "blocked": is_blocked,
+        }));
+    }
+
+    let mut saved = Vec::new();
+    let mut saved_set = HashSet::new();
+    for entry in raw_saved {
+        let tag = entry
+            .as_str()
+            .map(str::trim)
+            .filter(|tag| !tag.is_empty())
+            .ok_or_else(|| {
+                BackendError::InvalidResponse(
+                    "Invalid tag-block response: invalid saved tags".into(),
+                )
+            })?;
+        if !keys.contains(tag) {
+            return Err(BackendError::InvalidResponse(
+                "Invalid tag-block response: inconsistent saved tags".into(),
+            ));
+        }
+        if saved_set.insert(tag.to_string()) {
+            saved.push(tag.to_string());
+        }
+    }
+    if saved_set != blocked {
+        return Err(BackendError::InvalidResponse(
+            "Invalid tag-block response: inconsistent saved tags".into(),
+        ));
+    }
+
+    let next_editable_at = {
+        let value = tag_block_display_text(object.get("next_editable_at"));
+        if value.is_empty() {
+            tag_block_display_text(object.get("confirm_next_preview"))
+        } else {
+            value
+        }
+    };
+    let lock_reason = if !level_ok {
+        "level"
+    } else if !editable {
+        "cooldown"
+    } else {
+        ""
+    };
+
+    Ok(json!({
+        "tag_list": options,
+        "saved_tags": saved,
+        "level": level,
+        "level_ok": level_ok,
+        "editable": editable,
+        "lock_reason": lock_reason,
+        "updated_at_display": tag_block_display_text(object.get("updated_at_display")),
+        "next_editable_at": next_editable_at,
+        "confirm_next_preview": tag_block_display_text(object.get("confirm_next_preview")),
+        "account_generation": account_uid.to_string(),
+    }))
+}
+
+fn validate_tag_block_change(
+    current: &Value,
+    selected: &[String],
+    account_uid: u64,
+) -> BackendResult<()> {
+    let state = normalize_tag_block_state(current.clone(), account_uid)?;
+    if state.get("level_ok").and_then(Value::as_bool) != Some(true) {
+        return Err(BackendError::Api {
+            code: 0,
+            message: "Tag blocking requires account level 8".into(),
+        });
+    }
+    if state.get("editable").and_then(Value::as_bool) != Some(true) {
+        return Err(BackendError::Api {
+            code: 0,
+            message: "Tag blocking cannot be changed yet; refresh to see the next available date"
+                .into(),
+        });
+    }
+
+    let known = state
+        .get("tag_list")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|entry| entry.get("tag").and_then(Value::as_str))
+        .collect::<HashSet<_>>();
+    let mut desired = HashSet::new();
+    for tag in selected {
+        let tag = tag.trim();
+        if tag.is_empty() || !known.contains(tag) || !desired.insert(tag) {
+            return Err(BackendError::Api {
+                code: 0,
+                message: "Selected tags are invalid; refresh tag-block settings".into(),
+            });
+        }
+    }
+    let saved = state
+        .get("saved_tags")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .collect::<HashSet<_>>();
+    if desired == saved {
+        return Err(BackendError::Api {
+            code: 0,
+            message: "Tag-block settings have not changed".into(),
+        });
+    }
+    Ok(())
+}
+
+fn ensure_tag_block_acknowledged(response: Value) -> BackendResult<Value> {
+    let response = ensure_write_action_succeeded(response)?;
+    let acknowledged = match &response {
+        Value::Bool(value) => *value,
+        Value::Number(value) => matches!(value.as_i64(), Some(1 | 200)),
+        Value::String(value) => matches!(
+            value.trim().to_ascii_lowercase().as_str(),
+            "ok" | "success" | "updated" | "1" | "true"
+        ),
+        Value::Object(object) => {
+            let status_ok = object
+                .get("status")
+                .map(value_wire_string)
+                .is_some_and(|status| {
+                    matches!(
+                        status.trim().to_ascii_lowercase().as_str(),
+                        "ok" | "success" | "updated" | "1" | "true" | "200"
+                    )
+                });
+            let explicit_ok = ["ok", "success", "acknowledged"].iter().any(|key| {
+                object
+                    .get(*key)
+                    .is_some_and(|value| matches!(value, Value::Bool(true)))
+            });
+            status_ok || explicit_ok
+        }
+        _ => false,
+    };
+    if !acknowledged {
+        return Err(BackendError::InvalidResponse(
+            "Tag-block update was not acknowledged; refresh settings".into(),
+        ));
+    }
+    Ok(json!({
+        "status": "ok",
+        "msg": "",
+        "result": response,
+    }))
 }
 
 fn ensure_write_action_succeeded(value: Value) -> BackendResult<Value> {
@@ -2263,6 +2586,70 @@ mod tests {
         let plaintext =
             decode_api_body(1, r#"{"code":200,"data":"签到成功","error_msg":""}"#.into()).unwrap();
         assert_eq!(plaintext, "签到成功");
+    }
+
+    #[test]
+    fn tag_block_state_is_validated_and_scoped_to_the_account() {
+        let state = normalize_tag_block_state(
+            json!({
+                "level": "8",
+                "level_ok": 1,
+                "editable": 0,
+                "tag_list": [
+                    {"tag": "奇幻", "tag_label": "奇幻", "blocked": 1},
+                    {"tag": "日常", "tag_label": "日常", "blocked": 0}
+                ],
+                "saved_tags": ["奇幻"],
+                "last_confirm_at": 1764820800,
+                "updated_at_display": "2026-12-04 10:00",
+                "next_editable_at": "2027-01-04 10:00",
+                "confirm_next_preview": "2027-01-04 10:00"
+            }),
+            42,
+        )
+        .unwrap();
+        assert_eq!(state["account_generation"], "42");
+        assert_eq!(state["saved_tags"], json!(["奇幻"]));
+        assert_eq!(state["tag_list"][0]["blocked"], true);
+        assert_eq!(state["editable"], false);
+
+        let invalid = normalize_tag_block_state(
+            json!({
+                "level": 8,
+                "level_ok": true,
+                "editable": true,
+                "tag_list": [{"tag": "奇幻", "tag_label": "奇幻", "blocked": 0}],
+                "saved_tags": ["奇幻"]
+            }),
+            42,
+        )
+        .unwrap_err();
+        assert!(invalid.to_string().contains("inconsistent saved tags"));
+    }
+
+    #[test]
+    fn tag_block_changes_validate_eligibility_selection_and_acknowledgement() {
+        let current = json!({
+            "level": 8,
+            "level_ok": true,
+            "editable": true,
+            "tag_list": [
+                {"tag": "奇幻", "tag_label": "奇幻", "blocked": false},
+                {"tag": "日常", "tag_label": "日常", "blocked": false}
+            ],
+            "saved_tags": []
+        });
+        validate_tag_block_change(&current, &["奇幻".into()], 42).unwrap();
+
+        let unchanged = validate_tag_block_change(&current, &[], 42).unwrap_err();
+        assert!(unchanged.to_string().contains("have not changed"));
+        let invalid = validate_tag_block_change(&current, &["不存在".into()], 42).unwrap_err();
+        assert!(invalid.to_string().contains("Selected tags are invalid"));
+
+        let acknowledged =
+            ensure_tag_block_acknowledged(json!({"status": "ok", "msg": ""})).unwrap();
+        assert_eq!(acknowledged["status"], "ok");
+        assert!(ensure_tag_block_acknowledged(json!({})).is_err());
     }
 
     #[test]

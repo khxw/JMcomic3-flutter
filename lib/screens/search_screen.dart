@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:jmcomic3/basic/commons.dart';
 import 'package:jmcomic3/basic/methods.dart';
 import 'package:jmcomic3/configs/categories_sort.dart';
-import 'package:jmcomic3/configs/search_blocked_words.dart';
 import 'package:jmcomic3/l10n/app_localizations.dart';
 import 'package:jmcomic3/screens/components/comic_floating_search_bar.dart';
 import 'package:jmcomic3/screens/components/comic_pager.dart';
@@ -100,7 +99,7 @@ class _SearchScreenState extends State<SearchScreen>
       if (!mounted) return;
       setState(() {
         _histories = histories;
-        _blocks = _filterBlockedTags(searchBlocks);
+        _blocks = searchBlocks;
         _loadingSuggestions = false;
         _suggestionsLoaded = true;
       });
@@ -602,7 +601,7 @@ class _SearchScreenState extends State<SearchScreen>
         }
         return InnerComicPage(
           total: response.total,
-          list: _filterBlockedComics(response.content),
+          list: response.content,
           redirectAid: response.redirectAid,
         );
       },
@@ -643,7 +642,7 @@ class _SearchScreenState extends State<SearchScreen>
         pageSize: 1,
       );
     }
-    final list = _filterBlockedComics(merged.values);
+    final list = merged.values.toList(growable: false);
     return InnerComicPage(
       total: list.length,
       list: list,
@@ -657,40 +656,6 @@ class _SearchScreenState extends State<SearchScreen>
     setState(() {
       _sortBy = value;
     });
-  }
-
-  List<Block> _filterBlockedTags(Iterable<Block> blocks) {
-    if (currentSearchBlockedWords.isEmpty) {
-      return blocks.toList(growable: false);
-    }
-    final result = <Block>[];
-    for (final block in blocks) {
-      final visible = block.content
-          .where((tag) => !matchesSearchBlockedWords(tag))
-          .toList(growable: false);
-      if (visible.isNotEmpty) {
-        result.add(Block(title: block.title, content: visible));
-      }
-    }
-    return result;
-  }
-
-  List<ComicSimple> _filterBlockedComics(Iterable<ComicSimple> comics) {
-    if (currentSearchBlockedWords.isEmpty) {
-      return comics.toList(growable: false);
-    }
-    return comics.where((comic) {
-      final searchable = <String>[
-        comic.name,
-        comic.author,
-        comic.description,
-        comic.category.title ?? '',
-        comic.category.id ?? '',
-        comic.categorySub.title ?? '',
-        comic.categorySub.id ?? '',
-      ].join('\n');
-      return !matchesSearchBlockedWords(searchable);
-    }).toList(growable: false);
   }
 
   Future<void> _clearSearchHistory() async {

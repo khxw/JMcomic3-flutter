@@ -10,6 +10,7 @@ import 'host_probe.dart';
 import 'method_response_decoder.dart';
 import 'entities.dart';
 import 'page_image_batch.dart';
+import 'tag_block.dart';
 
 export 'page_image_batch.dart';
 
@@ -1536,6 +1537,38 @@ class Methods {
   Future logout() async {
     await _invoke("logout", {});
     _clearResponseCaches();
+  }
+
+  Future<TagBlockState> tagBlock() async {
+    return _decodeEntityResponse(
+      await _invoke("tag_block", ""),
+      "tag_block",
+      TagBlockState.fromJson,
+    );
+  }
+
+  Future<void> setTagBlock(
+    Set<String> tags, {
+    required String accountGeneration,
+  }) async {
+    final response = _decodeMapResponse(
+      await _invoke("set_tag_block", {
+        "tags": tags.toList(growable: false),
+        "confirmed": true,
+        "expected_account_generation": accountGeneration,
+      }),
+      "set_tag_block",
+    );
+    if (response["status"] != "ok") {
+      throw const FormatException("Unconfirmed tag-block save");
+    }
+    _clearResponseCaches();
+    try {
+      await clearPersistentResponseCaches();
+    } catch (_) {
+      // The service write is already confirmed. A stale disk cache should not
+      // turn a successful save into an ambiguous failure.
+    }
   }
 
   Future<CommentResponse> commentResponse(int aid, String comment) async {
