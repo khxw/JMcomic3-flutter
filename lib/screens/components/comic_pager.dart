@@ -17,6 +17,7 @@ import 'pager_pagination.dart';
 
 const _noProMax = 10;
 const _pagerPageCacheLimit = 6;
+const _streamAutoSkipLimit = 2;
 final RegExp _digitsOnlyRegExp = RegExp(r'\d+');
 const _badStatePrefix = 'Bad state:';
 
@@ -134,9 +135,11 @@ class _StreamPagerState extends State<_StreamPager> {
   int _pageSize = 0;
   int _loadedPages = 0;
   bool _reachedEnd = false;
+  int _consecutiveNoNewPages = 0;
   bool _viewportCheckQueued = false;
 
   bool get _noPro => !hasProAccess && _nextPage > _noProMax;
+  bool get _needsManualNext => _consecutiveNoNewPages > _streamAutoSkipLimit;
 
   bool _joining = false;
   bool _joinSuccess = true;
@@ -148,6 +151,7 @@ class _StreamPagerState extends State<_StreamPager> {
         _nextPage > _maxPage ||
         _noPro ||
         _joinBlockedByPro ||
+        _needsManualNext ||
         _reachedEnd) {
       return;
     }
@@ -181,9 +185,11 @@ class _StreamPagerState extends State<_StreamPager> {
       final seen = _data.map((comic) => comic.id).toSet();
       final incoming =
           response.list.where((comic) => seen.add(comic.id)).toList();
-      // Empty batches can be sparse; a repeated nonempty batch is a broken
-      // endpoint and must not keep requesting the same comics indefinitely.
-      if (response.list.isNotEmpty && incoming.isEmpty) _reachedEnd = true;
+      // Tag blocking can make a whole page repeat comics that were already
+      // loaded. Skip a few sparse pages automatically, then let the user
+      // explicitly request another batch.
+      _consecutiveNoNewPages =
+          incoming.isEmpty ? _consecutiveNoNewPages + 1 : 0;
       _nextPage++;
       _loadedPages++;
       _data.addAll(incoming);
@@ -277,6 +283,7 @@ class _StreamPagerState extends State<_StreamPager> {
                 _nextPage = num;
                 _loadedPages = 0;
                 _reachedEnd = false;
+                _consecutiveNoNewPages = 0;
                 _join();
               },
               child: Text(context.l10n.confirm),
@@ -312,6 +319,7 @@ class _StreamPagerState extends State<_StreamPager> {
     if (_joining ||
         !_joinSuccess ||
         _reachedEnd ||
+        _needsManualNext ||
         _nextPage > _maxPage ||
         _noPro ||
         _joinBlockedByPro) {
@@ -376,6 +384,31 @@ class _StreamPagerState extends State<_StreamPager> {
                 en: 'Pro is required beyond page $_noProMax',
               ),
               textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      );
+    }
+    if (_needsManualNext && _nextPage <= _maxPage) {
+      return Card(
+        child: Column(
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Text(
+                context.l10n.tr(
+                  '连续多页暂无新增漫画',
+                  en: 'No new comics on several pages',
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ),
+            TextButton(
+              onPressed: () {
+                setState(() => _consecutiveNoNewPages = 0);
+                _join();
+              },
+              child: Text(context.l10n.tr('手动下一页', en: 'Next page')),
             ),
           ],
         ),
