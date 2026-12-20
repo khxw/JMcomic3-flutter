@@ -149,6 +149,46 @@ class _OpenSourceLicenseScreenState extends State<OpenSourceLicenseScreen> {
                         ),
                       ),
                     ),
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                      sliver: SliverToBoxAdapter(
+                        child: TextField(
+                          key: const ValueKey('license-search'),
+                          controller: _searchController,
+                          textInputAction: TextInputAction.search,
+                          onChanged: (value) =>
+                              setState(() => _query = value.trim()),
+                          decoration: InputDecoration(
+                            hintText: context.l10n.tr(
+                              '搜索组件或包名',
+                              en: 'Search components or package names',
+                            ),
+                            prefixIcon: const Icon(Icons.search_rounded),
+                            suffixIcon: _query.isEmpty
+                                ? null
+                                : IconButton(
+                                    tooltip: context.l10n.tr(
+                                      '清除',
+                                      en: 'Clear',
+                                    ),
+                                    onPressed: () {
+                                      _searchController.clear();
+                                      setState(() => _query = '');
+                                    },
+                                    icon: const Icon(Icons.close_rounded),
+                                  ),
+                            filled: true,
+                            fillColor: Theme.of(context)
+                                .colorScheme
+                                .surfaceContainerLow,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(16),
+                              borderSide: BorderSide.none,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                     if (featured.isNotEmpty &&
                         filtered.length == packageNames.length)
                       SliverPadding(
@@ -192,42 +232,6 @@ class _OpenSourceLicenseScreenState extends State<OpenSourceLicenseScreen> {
                                   ),
                                 ),
                               ],
-                            ),
-                            const SizedBox(height: 10),
-                            TextField(
-                              key: const ValueKey('license-search'),
-                              controller: _searchController,
-                              textInputAction: TextInputAction.search,
-                              onChanged: (value) =>
-                                  setState(() => _query = value.trim()),
-                              decoration: InputDecoration(
-                                hintText: context.l10n.tr(
-                                  '搜索组件或包名',
-                                  en: 'Search components or package names',
-                                ),
-                                prefixIcon: const Icon(Icons.search_rounded),
-                                suffixIcon: _query.isEmpty
-                                    ? null
-                                    : IconButton(
-                                        tooltip: context.l10n.tr(
-                                          '清除',
-                                          en: 'Clear',
-                                        ),
-                                        onPressed: () {
-                                          _searchController.clear();
-                                          setState(() => _query = '');
-                                        },
-                                        icon: const Icon(Icons.close_rounded),
-                                      ),
-                                filled: true,
-                                fillColor: Theme.of(context)
-                                    .colorScheme
-                                    .surfaceContainerLow,
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                  borderSide: BorderSide.none,
-                                ),
-                              ),
                             ),
                           ],
                         ),

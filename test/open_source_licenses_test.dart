@@ -74,11 +74,11 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.enterText(
-      find.byKey(const ValueKey('license-search')),
-      'ncnn',
-    );
+    final search = find.byKey(const ValueKey('license-search'));
+    final searchTopBefore = tester.getRect(search).top;
+    await tester.enterText(search, 'ncnn');
     await tester.pump();
+    expect(tester.getRect(search).top, closeTo(searchTopBefore, .1));
     expect(
       find.byKey(const ValueKey('license-package-tencent-ncnn')),
       findsOneWidget,
