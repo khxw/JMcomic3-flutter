@@ -166,6 +166,7 @@ class _SettingsState extends State<SettingsScreen> {
                     androidDisplayModeSetting(),
                     themeSetting(context),
                     appLocaleSetting(context),
+                    tagBlockSetting(context),
                     const Divider(height: 1),
                     ...fontSizeAdjustSettings(),
                   ],
@@ -486,7 +487,6 @@ class _SettingsState extends State<SettingsScreen> {
                   children: [
                     displayJmcodeSetting(),
                     searchTitleWordsSetting(),
-                    tagBlockSetting(context),
                     categoriesSortSetting(context),
                     appOrientationWidget(),
                     disableRecommendContentSetting(),

@@ -1036,6 +1036,13 @@ void main() {
       ),
       findsOneWidget,
     );
+    expect(
+      find.ancestor(
+        of: find.byKey(const ValueKey('settings-tag-block')),
+        matching: find.byKey(const ValueKey('settings-common-expanded')),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Theme'), findsOneWidget);
     expect(find.text('Organized by workflow'), findsNothing);
     expect(tester.takeException(), isNull);
