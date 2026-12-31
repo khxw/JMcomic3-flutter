@@ -20,7 +20,7 @@ identity allows the modified app and upstream JMComic3 to be installed together.
 
 ## Current release
 
-**v1.8.236+365** · Android ARM64 · API 24+
+**v1.8.237+366** · Android ARM64 · API 24+
 
 - [Latest GitHub Release](https://github.com/khxw/JMcomic3-flutter/releases/latest)
 - [Changelog](CHANGELOG.md)
@@ -29,25 +29,17 @@ identity allows the modified app and upstream JMComic3 to be installed together.
 
 ### This update
 
-- Added blocked tags.
-- Standardized text fields on a 16 px borderless rounded style, fixing square
-  input fields and the custom DoH address fields.
-- Fixed the first save after changing the DoH operating mode still using the
-  previous configuration; a mode change now takes effect with one save.
-- Added an Info bar switch to the reader settings, allowing the lower-left
-  reading status bar to be hidden or restored at any time.
-- When tag blocking causes duplicate comics, the list filters them automatically
-  and offers manual next-page loading after several pages add nothing new.
-- Fixed the comic detail action bar moving upward with the keyboard when the
-  group-name dialog is open.
-- Fixed the open-source license search field jumping upward when the Core
-  components section hides during filtering.
+- The support center now reads JM Plus status from the official JM account,
+  fixing the previous always-active / permanent-validity state.
+- JM Plus plans, prices, payment methods, and orders come from the official API.
+  Choosing a plan and payment method opens the official payment page, and status
+  refreshes automatically when returning to the app.
 
 ## Download
 
 | File | Purpose |
 | --- | --- |
-| `JMComic3-Mod-v1.8.236-arm64-v8a-release.apk` | Android ARM64 devices |
+| `JMComic3-Mod-v1.8.237-arm64-v8a-release.apk` | Android ARM64 devices |
 | `SHA256SUMS.txt` | APK integrity verification |
 
 This fork currently publishes only an **Android ARM64 APK**. ARM32, Windows,
@@ -174,13 +166,13 @@ Back up bookshelf, history, and download settings before upgrading.
 PowerShell verification:
 
 ```powershell
-Get-FileHash .\JMComic3-Mod-v1.8.236-arm64-v8a-release.apk -Algorithm SHA256
+Get-FileHash .\JMComic3-Mod-v1.8.237-arm64-v8a-release.apk -Algorithm SHA256
 ```
 
 Current APK SHA-256:
 
 ```text
-CF708B555EB0BF14736790DF1D889998D584B046B76D087D342E0C3E0C0176BB
+50E9D1D053322B023A518D213E960F06AC19A6E79B761CF727970C040F5FE2BC
 ```
 
 ## Build

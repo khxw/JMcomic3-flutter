@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 use std::io::Cursor;
 use std::path::Path;
-use std::sync::Arc;
+use std::sync::{Arc, RwLock};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use image::codecs::jpeg::JpegEncoder;
@@ -165,6 +165,7 @@ enum ApiPath {
     Weekly,
     Games,
     TagBlock,
+    Payment,
 }
 
 impl ApiPath {
@@ -188,6 +189,7 @@ impl ApiPath {
             Self::Weekly => "/week/filter",
             Self::Games => "/games",
             Self::TagBlock => "/tag_block",
+            Self::Payment => "/payment",
         }
     }
 }
@@ -197,6 +199,7 @@ struct Inner {
     client: Client,
     cookie_jar: Arc<Jar>,
     doh_resolver: Option<DohResolver>,
+    bearer_token: RwLock<Option<String>>,
 }
 
 #[derive(Clone)]
@@ -234,6 +237,7 @@ impl JmClient {
                 client,
                 cookie_jar,
                 doh_resolver,
+                bearer_token: RwLock::new(None),
             }),
         })
     }
@@ -1105,6 +1109,81 @@ impl JmClient {
         format!("https://{}", self.inner.config.api_host)
     }
 
+    pub fn set_bearer_token(&self, token: Option<String>) {
+        let token = token
+            .map(|value| value.trim().to_string())
+            .filter(|value| !value.is_empty());
+        if let Ok(mut guard) = self.inner.bearer_token.write() {
+            *guard = token;
+        }
+    }
+
+    pub async fn payment_info(&self, uid: Option<u64>) -> BackendResult<Value> {
+        let mut query = serde_json::Map::new();
+        query.insert("lang".into(), json!("TW"));
+        if let Some(uid) = uid.filter(|uid| *uid > 0) {
+            query.insert("uid".into(), json!(uid));
+        }
+        let value = self
+            .api_json(
+                Method::GET,
+                ApiPath::Payment,
+                Some(Value::Object(query)),
+                None,
+            )
+            .await?;
+        normalize_payment_value(value)
+    }
+
+    pub async fn payment_checkout(
+        &self,
+        plan_key: &str,
+        pay_method_id: i64,
+        uid: u64,
+    ) -> BackendResult<Value> {
+        let plan_key = plan_key.trim();
+        if plan_key.is_empty() {
+            return Err(BackendError::Config("payment plan key is empty".into()));
+        }
+        if pay_method_id <= 0 {
+            return Err(BackendError::Config(
+                "payment method must be positive".into(),
+            ));
+        }
+        if uid == 0 {
+            return Err(BackendError::Config(
+                "please sign in before creating a payment".into(),
+            ));
+        }
+        let value = self
+            .api_json(
+                Method::GET,
+                ApiPath::Payment,
+                Some(json!({
+                    "lang": "TW",
+                    "key": plan_key,
+                    "pid": pay_method_id,
+                    "uid": uid,
+                })),
+                None,
+            )
+            .await?;
+        let checkout = value
+            .get("checkout")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|value| !value.is_empty())
+            .ok_or_else(|| {
+                BackendError::InvalidResponse(
+                    "Invalid payment response: missing checkout URL".into(),
+                )
+            })?;
+        Ok(json!({
+            "checkout": checkout,
+            "uid": uid,
+        }))
+    }
+
     async fn fetch_image(&self, url: &str, retry_with_timestamp: bool) -> BackendResult<Vec<u8>> {
         let mut request = self
             .inner
@@ -1286,14 +1365,53 @@ impl JmClient {
         };
         let token = md5_hex(&format!("{timestamp}{secret}"));
         let url = format!("https://{}{}", self.inner.config.api_host, path.as_str());
-        Ok(self
+        let mut builder = self
             .inner
             .client
             .request(method, url)
             .header("token", token)
             .header("tokenparam", tokenparam)
-            .header(reqwest::header::USER_AGENT, &self.inner.config.user_agent))
+            .header(reqwest::header::USER_AGENT, &self.inner.config.user_agent);
+        if let Some(token) = self
+            .inner
+            .bearer_token
+            .read()
+            .ok()
+            .and_then(|value| value.clone())
+        {
+            builder = builder.bearer_auth(token);
+        }
+        Ok(builder)
     }
+}
+
+fn normalize_payment_value(value: Value) -> BackendResult<Value> {
+    let Some(object) = value.as_object() else {
+        return Err(BackendError::InvalidResponse(
+            "Invalid payment response: expected object".into(),
+        ));
+    };
+    if !object.get("plans").is_some_and(Value::is_array) {
+        return Err(BackendError::InvalidResponse(
+            "Invalid payment response: missing plans".into(),
+        ));
+    }
+    if !object.get("pay_methods").is_some_and(Value::is_array) {
+        return Err(BackendError::InvalidResponse(
+            "Invalid payment response: missing pay_methods".into(),
+        ));
+    }
+    let mut normalized = object.clone();
+    if !normalized.get("orders").is_some_and(Value::is_array) {
+        normalized.insert("orders".into(), Value::Array(Vec::new()));
+    }
+    if !normalized.get("checkout").is_some_and(Value::is_string) {
+        normalized.insert("checkout".into(), Value::String(String::new()));
+    }
+    if !normalized.get("web_host").is_some_and(Value::is_string) {
+        normalized.insert("web_host".into(), Value::String(String::new()));
+    }
+    Ok(Value::Object(normalized))
 }
 
 fn comment_form(album_id: i64, comment: &str, parent_comment_id: Option<i64>) -> Value {
@@ -3187,5 +3305,45 @@ mod tests {
             probe_error_stage_from_text("request failed", false, false),
             "network"
         );
+    }
+
+    #[test]
+    fn payment_response_keeps_official_plans_methods_and_orders() {
+        let payment = normalize_payment_value(json!({
+            "plans": [{
+                "key": "JM07233M",
+                "name": "JM Plus 三个月",
+                "months": 3,
+                "total": 69,
+                "features": ["无广告阅读", "赠送经验值"]
+            }],
+            "pay_methods": [{
+                "pid": 57,
+                "name": "支付宝",
+                "type": "alipay",
+                "min_price": 10,
+                "max_price": 500
+            }],
+            "orders": [{
+                "oid": 9,
+                "pid_name": "支付宝",
+                "amount": "69.00",
+                "status_text": "已完成"
+            }],
+            "uid": 42,
+            "web_host": "https://18comic.vip",
+            "checkout": "https://18comic.vip/payment/{key}/{pid}?uid={uid}&mod=app"
+        }))
+        .unwrap();
+        assert_eq!(payment["plans"][0]["key"], "JM07233M");
+        assert_eq!(payment["pay_methods"][0]["pid"], 57);
+        assert_eq!(payment["orders"][0]["status_text"], "已完成");
+        assert_eq!(payment["uid"], 42);
+    }
+
+    #[test]
+    fn payment_response_rejects_missing_plan_or_method_lists() {
+        assert!(normalize_payment_value(json!({"plans": []})).is_err());
+        assert!(normalize_payment_value(json!({"pay_methods": []})).is_err());
     }
 }

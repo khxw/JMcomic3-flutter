@@ -50,6 +50,7 @@ const API_HOST_LIST_RETRY_SECS: i64 = 6 * 60 * 60;
 const BOOKSHELF_UPDATE_BATCH_MAX_ITEMS: usize = 64;
 const BOOKSHELF_UPDATE_BATCH_CONCURRENCY: usize = 8;
 const ACCOUNT_UID_KEY: &str = "account_uid";
+const JWT_TOKEN_KEY: &str = "jwt_token";
 
 #[derive(Clone)]
 struct BackendState {
@@ -192,6 +193,10 @@ fn client_from_store(store: &PropertyStore) -> BackendResult<JmClient> {
     let cookie = store.load("cookie")?;
     if !cookie.trim().is_empty() {
         client.add_cookie_header(&cookie, &client.api_base_url());
+    }
+    let jwt_token = store.load(JWT_TOKEN_KEY)?;
+    if !jwt_token.trim().is_empty() {
+        client.set_bearer_token(Some(jwt_token));
     }
     Ok(client)
 }
@@ -565,52 +570,27 @@ async fn dispatch(request: InvokeRequest) -> InvokeResponse {
                 Err(error) => InvokeResponse::error(error.to_string()),
             }
         }
-        "is_pro" => InvokeResponse::success_value(&pro_info()),
-        "pro_info_all" => InvokeResponse::success_value(&json!({
-            "pro_info_af": pro_info(),
-            "pro_info_pat": {
-                "is_pro": true,
-                "pat_id": "",
-                "bind_uid": "",
-                "request_delete": 0,
-                "re_bind": 0,
-                "error_type": 0,
-                "error_msg": "",
-                "access_key": ""
-            }
-        })),
-        "reload_pro" | "reload_pat_account" | "clear_pat" => InvokeResponse::success_text(""),
-        "input_cd_key" => {
-            let key = string_value(&params).unwrap_or_default();
-            if key.trim().is_empty() {
-                InvokeResponse::error("CD key is empty")
-            } else {
-                InvokeResponse::success_text("")
-            }
+        "is_pro" | "pro_info_all" | "reload_pro" => pro_info_response(&state).await,
+        "reload_pat_account" | "clear_pat" | "input_cd_key" | "check_pat" | "bind_pat" => {
+            InvokeResponse::error(
+                "Legacy Pro, PAT and gift-code flows are no longer provided by JM; use JM Plus on the official website",
+            )
         }
-        "check_pat" => {
-            let access_key = string_value(&params).unwrap_or_default();
-            if access_key.trim().is_empty() {
-                InvokeResponse::error("PAT access key is empty")
-            } else {
-                InvokeResponse::success_text(
-                    json!({
-                        "email": "",
-                        "bind_user": "",
-                        "fd": true,
-                        "re_bind": 0
-                    })
-                    .to_string(),
-                )
-            }
-        }
-        "bind_pat" => {
-            let access_key = string_param(&params, "access_key").unwrap_or_default();
-            let username = string_param(&params, "username").unwrap_or_default();
-            if access_key.trim().is_empty() || username.trim().is_empty() {
-                InvokeResponse::error("PAT access key and username are required")
-            } else {
-                InvokeResponse::success_text("")
+        "payment_info" => match payment_account_uid(&state).await {
+            Ok(uid) => result_value(state.client.payment_info(uid).await),
+            Err(error) => InvokeResponse::error(error),
+        },
+        "payment_checkout" => {
+            let plan_key = string_param(&params, "key").unwrap_or_default();
+            let pay_method_id = int_param(&params, "pid").unwrap_or(0);
+            match current_account_uid(&state).await {
+                Ok(uid) => result_value(
+                    state
+                        .client
+                        .payment_checkout(&plan_key, pay_method_id, uid)
+                        .await,
+                ),
+                Err(error) => InvokeResponse::error(error),
             }
         }
         "load_download_thread" => {
@@ -743,6 +723,7 @@ async fn dispatch(request: InvokeRequest) -> InvokeResponse {
         "logout" => {
             for key in [
                 "cookie",
+                JWT_TOKEN_KEY,
                 "last_login_username",
                 "load_username",
                 ACCOUNT_UID_KEY,
@@ -1713,6 +1694,16 @@ fn account_uid_from_profile(profile: &Value) -> Option<u64> {
 }
 
 fn remember_account_uid(state: &BackendState, profile: &Value) {
+    if let Some(token) = profile
+        .get("jwttoken")
+        .or_else(|| profile.get("jwt_token"))
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|token| !token.is_empty())
+    {
+        let _ = state.store.save(JWT_TOKEN_KEY, token);
+        state.client.set_bearer_token(Some(token.to_string()));
+    }
     if let Some(uid) = account_uid_from_profile(profile) {
         let _ = state.store.save(ACCOUNT_UID_KEY, &uid.to_string());
     }
@@ -1740,7 +1731,7 @@ async fn current_account_uid(state: &BackendState) -> Result<u64, String> {
         Ok(profile) => {
             let uid = account_uid_from_profile(&profile)
                 .ok_or_else(|| "Invalid login response: missing account uid".to_string())?;
-            let _ = state.store.save(ACCOUNT_UID_KEY, &uid.to_string());
+            remember_account_uid(state, &profile);
             Ok(uid)
         }
         Err(error) => Err(error.to_string()),
@@ -1807,6 +1798,7 @@ fn clear_rejected_session(state: &BackendState, message: &str) {
         || message.contains("请先登录");
     if rejected {
         let _ = state.store.save("cookie", "");
+        let _ = state.store.save(JWT_TOKEN_KEY, "");
         let _ = state.store.save(ACCOUNT_UID_KEY, "");
         let _ = reset_client();
     }
@@ -2196,11 +2188,122 @@ fn path_text(path: &Path) -> String {
     path.to_string_lossy().into_owned()
 }
 
-fn pro_info() -> Value {
+fn has_login_session(state: &BackendState) -> bool {
+    let cookie = state.store.load("cookie").unwrap_or_default();
+    let jwt = state.store.load(JWT_TOKEN_KEY).unwrap_or_default();
+    !cookie.trim().is_empty() || !jwt.trim().is_empty()
+}
+
+async fn payment_account_uid(state: &BackendState) -> Result<Option<u64>, String> {
+    if !has_login_session(state) {
+        return Ok(None);
+    }
+    current_account_uid(state).await.map(Some)
+}
+
+fn json_bool(value: Option<&Value>) -> bool {
+    match value {
+        Some(Value::Bool(value)) => *value,
+        Some(Value::Number(value)) => value.as_f64().is_some_and(|value| value != 0.0),
+        Some(Value::String(value)) => matches!(
+            value.trim().to_ascii_lowercase().as_str(),
+            "1" | "true" | "yes" | "y"
+        ),
+        _ => false,
+    }
+}
+
+fn expire_timestamp(value: Option<&Value>) -> i64 {
+    match value {
+        Some(Value::Number(value)) => value.as_i64().filter(|value| *value > 0).unwrap_or(0),
+        Some(Value::String(value)) => {
+            let trimmed = value.trim();
+            trimmed
+                .parse::<i64>()
+                .ok()
+                .filter(|value| *value > 0)
+                .unwrap_or(0)
+        }
+        _ => 0,
+    }
+}
+
+fn inactive_pro_status() -> Value {
     json!({
-        "is_pro": true,
-        "expire": 4_102_444_800_i64
+        "logged_in": false,
+        "is_pro": false,
+        "expire": 0,
+        "expire_text": "",
+        "username": "",
+        "uid": 0,
+        "pro_info_af": {
+            "is_pro": false,
+            "expire": 0,
+            "expire_text": ""
+        },
+        "pro_info_pat": {
+            "is_pro": false,
+            "pat_id": "",
+            "bind_uid": "",
+            "request_delete": 0,
+            "re_bind": 0,
+            "error_type": 0,
+            "error_msg": "",
+            "access_key": ""
+        }
     })
+}
+
+fn pro_status_from_profile(profile: &Value) -> Value {
+    let active = json_bool(profile.get("ad_free"));
+    let expire = expire_timestamp(profile.get("ad_free_before"));
+    let expire_text = profile
+        .get("ad_free_before")
+        .map(value_wire_string)
+        .unwrap_or_default()
+        .trim()
+        .to_string();
+    let username = profile
+        .get("username")
+        .map(value_wire_string)
+        .unwrap_or_default();
+    let uid = profile.get("uid").and_then(value_i64).unwrap_or(0);
+    json!({
+        "logged_in": true,
+        "is_pro": active,
+        "expire": expire,
+        "expire_text": expire_text,
+        "username": username,
+        "uid": uid,
+        "pro_info_af": {
+            "is_pro": active,
+            "expire": expire,
+            "expire_text": expire_text
+        },
+        "pro_info_pat": {
+            "is_pro": false,
+            "pat_id": "",
+            "bind_uid": "",
+            "request_delete": 0,
+            "re_bind": 0,
+            "error_type": 0,
+            "error_msg": "",
+            "access_key": ""
+        }
+    })
+}
+
+async fn pro_info_response(state: &BackendState) -> InvokeResponse {
+    if !has_login_session(state) {
+        return InvokeResponse::success_value(&inactive_pro_status());
+    }
+    match state.client.user_profile().await {
+        Ok(profile) => {
+            remember_account_uid(state, &profile);
+            InvokeResponse::success_value(&pro_status_from_profile(&profile))
+        }
+        Err(error) => InvokeResponse::error(error.to_string()),
+    }
 }
 
 fn cached_api_host_list(state: &BackendState) -> Result<Vec<String>, String> {
@@ -2607,6 +2710,39 @@ mod tests {
         assert!(!is_api_route_failure(
             "JM API error 403: username or password is incorrect"
         ));
+    }
+
+    #[test]
+    fn pro_status_uses_official_jm_plus_profile_fields() {
+        let active = pro_status_from_profile(&json!({
+            "uid": "42",
+            "username": "reader",
+            "ad_free": 1,
+            "ad_free_before": "2027-06-01 12:00:00"
+        }));
+        assert_eq!(active["logged_in"], true);
+        assert_eq!(active["is_pro"], true);
+        assert_eq!(active["expire_text"], "2027-06-01 12:00:00");
+        assert_eq!(active["pro_info_af"]["is_pro"], true);
+        assert_eq!(active["uid"], 42);
+
+        let expired = pro_status_from_profile(&json!({
+            "uid": 42,
+            "username": "reader",
+            "ad_free": false,
+            "ad_free_before": "2026-01-01 12:00:00"
+        }));
+        assert_eq!(expired["is_pro"], false);
+        assert_eq!(expired["pro_info_af"]["is_pro"], false);
+    }
+
+    #[test]
+    fn signed_out_pro_status_is_inactive_without_inventing_access() {
+        let status = inactive_pro_status();
+        assert_eq!(status["logged_in"], false);
+        assert_eq!(status["is_pro"], false);
+        assert_eq!(status["pro_info_af"]["is_pro"], false);
+        assert_eq!(status["expire"], 0);
     }
 
     #[test]

@@ -1,17 +1,26 @@
 import 'package:event/event.dart';
 import '../basic/methods.dart';
 
-const _permanentProExpire = 4102444800; // 2100-01-01 00:00:00 UTC
+var isPro = false;
+var isProEx = 0;
+var proLoggedIn = false;
+var proAccountUid = 0;
+var proUsername = '';
+var proExpireText = '';
+var proStatusLoaded = false;
+String? proStatusError;
 
-var isPro = true;
-var isProEx = _permanentProExpire;
+// The Mod keeps the existing local feature unlock. Membership state is tracked
+// separately and comes from the official JM account profile for display.
+bool get hasProAccess => true;
 
-bool get hasProAccess => isPro;
-
-ProInfoAf? _proInfoAf =
-    ProInfoAf.fromJson({"is_pro": true, "expire": _permanentProExpire});
-ProInfoPat? _proInfoPat = ProInfoPat.fromJson({
-  "is_pro": true,
+ProInfoAf? _proInfoAf = ProInfoAf.fromJson(const {
+  "is_pro": false,
+  "expire": 0,
+  "expire_text": "",
+});
+ProInfoPat? _proInfoPat = ProInfoPat.fromJson(const {
+  "is_pro": false,
   "pat_id": "",
   "bind_uid": "",
   "request_delete": 0,
@@ -23,11 +32,16 @@ ProInfoPat? _proInfoPat = ProInfoPat.fromJson({
 
 ProInfoAf get proInfoAf =>
     _proInfoAf ??
-    ProInfoAf.fromJson({"is_pro": true, "expire": _permanentProExpire});
+    ProInfoAf.fromJson(const {
+      "is_pro": false,
+      "expire": 0,
+      "expire_text": "",
+    });
+
 ProInfoPat get proInfoPat =>
     _proInfoPat ??
-    ProInfoPat.fromJson({
-      "is_pro": true,
+    ProInfoPat.fromJson(const {
+      "is_pro": false,
       "pat_id": "",
       "bind_uid": "",
       "request_delete": 0,
@@ -39,30 +53,27 @@ ProInfoPat get proInfoPat =>
 
 final proEvent = Event();
 
-Future reloadIsPro() async {
-  // Always keep Pro enabled locally; backend state is optional.
+Future<void> reloadIsPro({bool rethrowError = false}) async {
   try {
-    final proInfoAll = await methods.proInfoAll();
-    _proInfoAf = proInfoAll.proInfoAf;
-    _proInfoPat = proInfoAll.proInfoPat;
-  } catch (_) {}
-
-  isPro = true;
-  isProEx = _permanentProExpire;
-  _proInfoAf =
-      ProInfoAf.fromJson({"is_pro": true, "expire": _permanentProExpire});
-  _proInfoPat = ProInfoPat.fromJson({
-    "is_pro": true,
-    "pat_id": _proInfoPat?.patId ?? "",
-    "bind_uid": _proInfoPat?.bindUid ?? "",
-    "request_delete": _proInfoPat?.requestDelete ?? 0,
-    "re_bind": _proInfoPat?.reBind ?? 0,
-    "error_type": _proInfoPat?.errorType ?? 0,
-    "error_msg": _proInfoPat?.errorMsg ?? "",
-    "access_key": _proInfoPat?.accessKey ?? "",
-  });
-
-  proEvent.broadcast();
+    final info = await methods.proInfoAll();
+    _proInfoAf = info.proInfoAf;
+    _proInfoPat = info.proInfoPat;
+    isPro = info.proInfoAf.isPro;
+    isProEx = info.proInfoAf.expire;
+    proLoggedIn = info.loggedIn;
+    proAccountUid = info.uid;
+    proUsername = info.username;
+    proExpireText = info.proInfoAf.expireText;
+    proStatusError = null;
+  } catch (error) {
+    proStatusError = '$error';
+    if (rethrowError) {
+      rethrow;
+    }
+  } finally {
+    proStatusLoaded = true;
+    proEvent.broadcast();
+  }
 }
 
 Future<bool> ensureProAccess() async {

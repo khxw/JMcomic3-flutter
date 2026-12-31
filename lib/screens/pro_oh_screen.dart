@@ -55,7 +55,10 @@ class _ProOhScreenState extends State<ProOhScreen> {
                   ProCenterHeroCard(
                     username: _username,
                     active: isPro,
-                    expiry: proCenterExpiryLabel(isProEx),
+                    expiry: proCenterExpiryLabel(
+                      isProEx,
+                      text: proExpireText,
+                    ),
                   ),
                   const SizedBox(height: 14),
                   ProCenterSectionCard(
@@ -64,12 +67,18 @@ class _ProOhScreenState extends State<ProOhScreen> {
                     child: ProCenterInfoRow(
                       icon: Icons.offline_bolt_outlined,
                       label: l10n.tr('当前状态', en: 'Status'),
-                      value: isPro
-                          ? l10n.tr('发电中', en: 'Active')
-                          : l10n.tr('未发电', en: 'Inactive'),
-                      valueColor: isPro
-                          ? Theme.of(context).colorScheme.primary
-                          : Theme.of(context).colorScheme.error,
+                      value: proStatusError != null
+                          ? l10n.tr('无法确认', en: 'Unavailable')
+                          : !proLoggedIn
+                              ? l10n.tr('未登录', en: 'Signed out')
+                              : isPro
+                                  ? l10n.tr('JM Plus 生效中', en: 'Active')
+                                  : l10n.tr('未开通', en: 'Inactive'),
+                      valueColor: proStatusError != null
+                          ? Theme.of(context).colorScheme.error
+                          : isPro
+                              ? Theme.of(context).colorScheme.primary
+                              : Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -82,8 +91,6 @@ class _ProOhScreenState extends State<ProOhScreen> {
                     ),
                     onTap: _refreshStatus,
                   ),
-                  const SizedBox(height: 12),
-                  const ProCenterServerCard(),
                 ],
               ),
             ),
@@ -95,8 +102,7 @@ class _ProOhScreenState extends State<ProOhScreen> {
 
   Future<void> _refreshStatus() async {
     try {
-      await methods.reloadPro();
-      await reloadIsPro();
+      await reloadIsPro(rethrowError: true);
       if (!mounted) return;
       defaultToast(context, 'SUCCESS');
     } catch (error, stackTrace) {

@@ -10,7 +10,7 @@ JMComic3 并存安装。
 
 ## 当前版本
 
-**v1.8.236+365** · Android ARM64 · API 24+
+**v1.8.237+366** · Android ARM64 · API 24+
 
 - 最新发布：[GitHub Releases](https://github.com/khxw/JMcomic3-flutter/releases/latest)
 - 完整更新记录：[CHANGELOG.md](https://github.com/khxw/JMcomic3-flutter/blob/main/CHANGELOG.md)
@@ -19,19 +19,14 @@ JMComic3 并存安装。
 
 ### 本次更新
 
-- 新增标签屏蔽功能
-- 统一输入框为 16px 圆角无描边样式，修复部分输入框及 DoH 自定义地址框变方的问题。
-- 修复 DoH 工作模式保存后首次仍使用旧配置的问题，切换模式并保存一次即可生效。
-- 漫画阅读设置的“信息条”新增开关，可随时关闭或恢复。
-- 标签屏蔽导致接口返回重复漫画时，列表会自动过滤；连续多页无新增时可手动继续加载下一页。
-- 修复漫画详情页打开分组输入弹窗时，底部“下载、加入书架、收藏、继续阅读”操作栏随键盘上移的问题。
-- 修复开源许可页输入搜索内容时，搜索框因“核心组件”区域隐藏而自动上跳的问题。
+- 发电中心改为读取 JM 官方账号的 JM Plus 状态，修复状态始终显示“长期有效”的问题。
+- JM Plus 方案、价格、支付方式和订单直接读取官方接口；选择方案与支付方式后跳转 JM 官网支付，返回应用后自动同步状态。
 
 ## 下载
 
 | 文件 | 用途 |
 | --- | --- |
-| `JMComic3-Mod-v1.8.236-arm64-v8a-release.apk` | 适用于支持 ARM64 的 Android 设备 |
+| `JMComic3-Mod-v1.8.237-arm64-v8a-release.apk` | 适用于支持 ARM64 的 Android 设备 |
 | `SHA256SUMS.txt` | 校验 APK 文件完整性 |
 
 当前 Fork 只发布 **Android ARM64 APK**。本仓库没有为这个修改版提供 ARM32、
@@ -117,13 +112,13 @@ Windows 或 AAB 安装包。
 Windows PowerShell 校验示例：
 
 ```powershell
-Get-FileHash .\JMComic3-Mod-v1.8.236-arm64-v8a-release.apk -Algorithm SHA256
+Get-FileHash .\JMComic3-Mod-v1.8.237-arm64-v8a-release.apk -Algorithm SHA256
 ```
 
 当前 APK SHA-256：
 
 ```text
-CF708B555EB0BF14736790DF1D889998D584B046B76D087D342E0C3E0C0176BB
+50E9D1D053322B023A518D213E960F06AC19A6E79B761CF727970C040F5FE2BC
 ```
 
 ## 构建

@@ -70,6 +70,15 @@ double _toDouble(dynamic value) {
   return 0;
 }
 
+bool _toBool(dynamic value) {
+  if (value is bool) return value;
+  if (value is num) return value != 0;
+  if (value is String) {
+    return const {'1', 'true', 'yes', 'y'}.contains(value.trim().toLowerCase());
+  }
+  return false;
+}
+
 List<String> _imageSearchStrings(dynamic value) {
   if (value is! Iterable) return const [];
   final seen = <String>{};
@@ -1876,28 +1885,42 @@ class IsPro {
   late int expire;
 
   IsPro.fromJson(Map<String, dynamic> json) {
-    isPro = json["is_pro"];
-    this.expire = json["expire"];
+    isPro = _toBool(json["is_pro"]);
+    expire = _toInt(json["expire"]);
   }
 }
 
 class ProInfoAll {
   late ProInfoAf proInfoAf;
   late ProInfoPat proInfoPat;
+  late bool loggedIn;
+  late String username;
+  late int uid;
 
   ProInfoAll.fromJson(Map<String, dynamic> json) {
-    proInfoAf = ProInfoAf.fromJson(json["pro_info_af"]);
-    proInfoPat = ProInfoPat.fromJson(json["pro_info_pat"]);
+    final af = json["pro_info_af"];
+    final pat = json["pro_info_pat"];
+    proInfoAf = ProInfoAf.fromJson(
+      af is Map ? Map<String, dynamic>.from(af) : json,
+    );
+    proInfoPat = ProInfoPat.fromJson(
+      pat is Map ? Map<String, dynamic>.from(pat) : const {},
+    );
+    loggedIn = _toBool(json["logged_in"]);
+    username = '${json["username"] ?? ""}'.trim();
+    uid = _toInt(json["uid"]);
   }
 }
 
 class ProInfoAf {
   late bool isPro;
   late int expire;
+  late String expireText;
 
   ProInfoAf.fromJson(Map<String, dynamic> json) {
-    isPro = json["is_pro"];
-    expire = json["expire"];
+    isPro = _toBool(json["is_pro"]);
+    expire = _toInt(json["expire"]);
+    expireText = '${json["expire_text"] ?? ""}'.trim();
   }
 }
 
@@ -1912,15 +1935,210 @@ class ProInfoPat {
   late String accessKey;
 
   ProInfoPat.fromJson(Map<String, dynamic> json) {
-    isPro = json["is_pro"];
+    isPro = _toBool(json["is_pro"]);
     patId = json["pat_id"] ?? "";
     bindUid = json["bind_uid"] ?? "";
-    requestDelete = json["request_delete"] ?? 0;
-    reBind = json["re_bind"] ?? 0;
-    errorType = json["error_type"] ?? 0;
+    requestDelete = _toInt(json["request_delete"]);
+    reBind = _toInt(json["re_bind"]);
+    errorType = _toInt(json["error_type"]);
     errorMsg = json["error_msg"] ?? "";
     accessKey = json["access_key"] ?? "";
   }
+}
+
+class JmPlusPlan {
+  final String key;
+  final String name;
+  final int months;
+  final int days;
+  final double price;
+  final double total;
+  final double original;
+  final bool popular;
+  final List<String> features;
+
+  const JmPlusPlan({
+    required this.key,
+    required this.name,
+    required this.months,
+    required this.days,
+    required this.price,
+    required this.total,
+    required this.original,
+    required this.popular,
+    required this.features,
+  });
+
+  factory JmPlusPlan.fromJson(Map<String, dynamic> json) {
+    final rawFeatures = json["features"];
+    return JmPlusPlan(
+      key: '${json["key"] ?? ""}'.trim(),
+      name: '${json["name"] ?? ""}'.trim(),
+      months: _toInt(json["months"]),
+      days: _toInt(json["days"]),
+      price: _toDouble(json["price"]),
+      total: _toDouble(json["total"] ?? json["price"]),
+      original: _toDouble(json["original"] ?? json["total"]),
+      popular: _toBool(json["popular"]),
+      features: rawFeatures is Iterable
+          ? rawFeatures
+              .map((value) => '$value'.trim())
+              .where((value) => value.isNotEmpty)
+              .toList(growable: false)
+          : const [],
+    );
+  }
+}
+
+class JmPlusPayMethod {
+  final int pid;
+  final String name;
+  final String type;
+  final double minPrice;
+  final double maxPrice;
+
+  const JmPlusPayMethod({
+    required this.pid,
+    required this.name,
+    required this.type,
+    required this.minPrice,
+    required this.maxPrice,
+  });
+
+  factory JmPlusPayMethod.fromJson(Map<String, dynamic> json) {
+    return JmPlusPayMethod(
+      pid: _toInt(json["pid"]),
+      name: '${json["name"] ?? ""}'.trim(),
+      type: '${json["type"] ?? ""}'.trim(),
+      minPrice: _toDouble(json["min_price"]),
+      maxPrice: _toDouble(json["max_price"]),
+    );
+  }
+
+  bool supports(double amount) {
+    if (minPrice > 0 && amount < minPrice) return false;
+    if (maxPrice > 0 && amount > maxPrice) return false;
+    return true;
+  }
+}
+
+class JmPlusOrder {
+  final int oid;
+  final String name;
+  final String methodName;
+  final String amount;
+  final String createdAt;
+  final String statusText;
+
+  const JmPlusOrder({
+    required this.oid,
+    required this.name,
+    required this.methodName,
+    required this.amount,
+    required this.createdAt,
+    required this.statusText,
+  });
+
+  factory JmPlusOrder.fromJson(Map<String, dynamic> json) {
+    return JmPlusOrder(
+      oid: _toInt(json["oid"]),
+      name: '${json["name"] ?? ""}'.trim(),
+      methodName: '${json["pid_name"] ?? ""}'.trim(),
+      amount: '${json["amount"] ?? ""}'.trim(),
+      createdAt: '${json["ctime_fmt"] ?? ""}'.trim(),
+      statusText: '${json["status_text"] ?? ""}'.trim(),
+    );
+  }
+}
+
+class JmPlusPaymentInfo {
+  final List<JmPlusPlan> plans;
+  final List<JmPlusPayMethod> payMethods;
+  final List<JmPlusOrder> orders;
+  final int uid;
+  final String webHost;
+  final String checkoutTemplate;
+
+  const JmPlusPaymentInfo({
+    required this.plans,
+    required this.payMethods,
+    required this.orders,
+    required this.uid,
+    required this.webHost,
+    required this.checkoutTemplate,
+  });
+
+  factory JmPlusPaymentInfo.fromJson(Map<String, dynamic> json) {
+    List<T> parseList<T>(
+      dynamic raw,
+      T Function(Map<String, dynamic>) mapper,
+    ) {
+      if (raw is! Iterable) return const [];
+      return raw
+          .whereType<Map>()
+          .map((value) => mapper(Map<String, dynamic>.from(value)))
+          .toList(growable: false);
+    }
+
+    return JmPlusPaymentInfo(
+      plans: parseList(json["plans"], JmPlusPlan.fromJson)
+          .where((plan) => plan.key.isNotEmpty)
+          .toList(growable: false),
+      payMethods: parseList(json["pay_methods"], JmPlusPayMethod.fromJson)
+          .where((method) => method.pid > 0)
+          .toList(growable: false),
+      orders: parseList(json["orders"], JmPlusOrder.fromJson),
+      uid: _toInt(json["uid"]),
+      webHost: '${json["web_host"] ?? ""}'.trim(),
+      checkoutTemplate: '${json["checkout"] ?? ""}'.trim(),
+    );
+  }
+}
+
+class JmPlusCheckout {
+  final String checkoutTemplate;
+  final int uid;
+
+  const JmPlusCheckout({
+    required this.checkoutTemplate,
+    required this.uid,
+  });
+
+  factory JmPlusCheckout.fromJson(Map<String, dynamic> json) {
+    return JmPlusCheckout(
+      checkoutTemplate: '${json["checkout"] ?? ""}'.trim(),
+      uid: _toInt(json["uid"]),
+    );
+  }
+}
+
+String resolveJmPlusCheckoutUrl(
+  String template, {
+  required String key,
+  required int pid,
+  required int uid,
+}) {
+  if (template.trim().isEmpty || key.trim().isEmpty || pid <= 0 || uid <= 0) {
+    throw const FormatException('Invalid JM Plus checkout parameters');
+  }
+  var resolved = template
+      .trim()
+      .replaceAll('&amp;', '&')
+      .replaceAll('&quot;', '"')
+      .replaceAll('&#39;', "'")
+      .replaceAll('&lt;', '<')
+      .replaceAll('&gt;', '>')
+      .replaceAll('{key}', Uri.encodeComponent(key.trim()))
+      .replaceAll('{pid}', '$pid')
+      .replaceAll('{uid}', '$uid');
+  if (resolved.contains('{') || resolved.contains('}')) {
+    throw const FormatException('Unresolved JM Plus checkout placeholder');
+  }
+  final uri = Uri.tryParse(resolved);
+  if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
+    throw const FormatException('Invalid JM Plus checkout URL');
+  }
+  return uri.toString();
 }
 
 class WeekData {

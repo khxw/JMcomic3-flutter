@@ -3,7 +3,8 @@ import 'package:jmcomic3/basic/commons.dart';
 import 'package:jmcomic3/basic/methods.dart';
 import 'package:jmcomic3/l10n/app_localizations.dart';
 
-String proCenterExpiryLabel(int unixSeconds) {
+String proCenterExpiryLabel(int unixSeconds, {String text = ''}) {
+  if (text.trim().isNotEmpty) return text.trim();
   if (unixSeconds <= 0) return '有效期未提供';
   final date = DateTime.fromMillisecondsSinceEpoch(
     unixSeconds * 1000,

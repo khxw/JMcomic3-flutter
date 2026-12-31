@@ -75,6 +75,7 @@ async fn run() -> Result<()> {
             let kind = args.get(2).context("weekly requires type id")?;
             print_json(&client.weekly(category, kind).await?)?;
         }
+        "payment-info" => print_json(&client.payment_info(None).await?)?,
         "login-info" => {
             let username = env::var("JM_USERNAME").context("JM_USERNAME is not configured")?;
             let password = env::var("JM_PASSWORD").context("JM_PASSWORD is not configured")?;
@@ -101,6 +102,7 @@ fn print_usage() {
            scramble <chapter-id>\n\
            weekly-info\n\
            weekly <category-id> <type-id>\n\
+           payment-info\n\
            login-info    (reads JM_USERNAME and JM_PASSWORD)\n\
          Environment: JM_API_HOST, JM_IMAGE_HOST, JM_APP_VERSION, JM_PROXY"
     );

@@ -348,7 +348,7 @@ fn ffi_smoke() -> Result<()> {
         serde_json::from_str(is_pro["response_data"].as_str().unwrap_or("{}"))?;
     println!(
         "ffi_pro_ok={}",
-        is_pro_data.get("is_pro").and_then(Value::as_bool) == Some(true)
+        is_pro_data.get("is_pro").and_then(Value::as_bool) == Some(false)
     );
     let pro_info_data: Value =
         serde_json::from_str(pro_info["response_data"].as_str().unwrap_or("{}"))?;
@@ -358,7 +358,7 @@ fn ffi_smoke() -> Result<()> {
             .get("pro_info_af")
             .and_then(|value| value.get("is_pro"))
             .and_then(Value::as_bool)
-            == Some(true)
+            == Some(false)
     );
     println!(
         "ffi_pre_login_clean={}",

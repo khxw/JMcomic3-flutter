@@ -1,14 +1,21 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:jmcomic3/basic/commons.dart';
 import 'package:jmcomic3/basic/log.dart';
 import 'package:jmcomic3/basic/methods.dart';
 import 'package:jmcomic3/configs/is_pro.dart';
+import 'package:jmcomic3/configs/login.dart';
 import 'package:jmcomic3/l10n/app_localizations.dart';
 
-import 'access_key_replace_screen.dart';
 import 'components/app_back_button.dart';
 import 'components/pro_center_ui.dart';
 import 'components/right_click_pop.dart';
+
+typedef _CheckoutSelection = ({
+  JmPlusPlan plan,
+  JmPlusPayMethod method,
+});
 
 class ProScreen extends StatefulWidget {
   const ProScreen({super.key});
@@ -17,35 +24,95 @@ class ProScreen extends StatefulWidget {
   State<ProScreen> createState() => _ProScreenState();
 }
 
-class _ProScreenState extends State<ProScreen> {
-  String _username = '';
+class _ProScreenState extends State<ProScreen> with WidgetsBindingObserver {
+  JmPlusPaymentInfo? _paymentInfo;
+  bool _paymentLoading = true;
+  String? _paymentError;
+  bool _awaitingPaymentReturn = false;
+  bool _refreshing = false;
 
   @override
   void initState() {
     super.initState();
-    methods.loadLastLoginUsername().then((value) {
-      if (!mounted) return;
-      setState(() => _username = value);
-    });
-    proEvent.subscribe(_setState);
+    WidgetsBinding.instance.addObserver(this);
+    proEvent.subscribe(_onProEvent);
+    unawaited(_loadInitial());
   }
 
   @override
   void dispose() {
-    proEvent.unsubscribe(_setState);
+    WidgetsBinding.instance.removeObserver(this);
+    proEvent.unsubscribe(_onProEvent);
     super.dispose();
   }
 
-  void _setState(_) {
+  void _onProEvent(_) {
     if (mounted) setState(() {});
   }
 
   @override
-  Widget build(BuildContext context) {
-    return rightClickPop(child: buildScreen(context), context: context);
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _awaitingPaymentReturn) {
+      _awaitingPaymentReturn = false;
+      unawaited(_refreshAfterOfficialPayment());
+    }
   }
 
-  Widget buildScreen(BuildContext context) {
+  Future<void> _loadInitial() async {
+    await Future.wait<void>([
+      reloadIsPro(),
+      _loadPaymentInfo(),
+    ]);
+  }
+
+  Future<void> _loadPaymentInfo() async {
+    if (!mounted) return;
+    setState(() {
+      _paymentLoading = true;
+      _paymentError = null;
+    });
+    try {
+      final info = await methods.paymentInfo();
+      if (!mounted) return;
+      setState(() {
+        _paymentInfo = info;
+        _paymentLoading = false;
+      });
+    } catch (error, stackTrace) {
+      debugPrient('$error\n$stackTrace');
+      if (!mounted) return;
+      setState(() {
+        _paymentError = _friendlyPaymentError(error);
+        _paymentLoading = false;
+      });
+    }
+  }
+
+  Future<void> _refreshAfterOfficialPayment() async {
+    try {
+      await Future.wait<void>([
+        reloadIsPro(rethrowError: true),
+        _loadPaymentInfo(),
+      ]);
+      if (!mounted) return;
+      defaultToast(
+        context,
+        context.l10n.tr(
+          '已重新同步 JM Plus 状态',
+          en: 'JM Plus status refreshed',
+        ),
+      );
+    } catch (_) {
+      // The page already exposes the latest status or payment error.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return rightClickPop(child: _buildScreen(context), context: context);
+  }
+
+  Widget _buildScreen(BuildContext context) {
     final l10n = context.l10n;
     return ProCenterBackground(
       child: Scaffold(
@@ -61,43 +128,67 @@ class _ProScreenState extends State<ProScreen> {
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 760),
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-                children: [
-                  ProCenterHeroCard(
-                    username: _username,
-                    active: isPro,
-                    expiry: proCenterExpiryLabel(proInfoAf.expire),
-                  ),
-                  const SizedBox(height: 14),
-                  _statusCard(context),
-                  const SizedBox(height: 12),
-                  ProCenterSectionCard(
-                    icon: Icons.sync_rounded,
-                    title: l10n.tr('同步发电状态', en: 'Refresh support status'),
-                    subtitle: l10n.tr(
-                      '重新获取账号当前的发电与会员信息',
-                      en: 'Reload the current membership and support status',
+              child: RefreshIndicator(
+                onRefresh: _refreshPage,
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                  children: [
+                    ProCenterHeroCard(
+                      username: _accountLabel(context),
+                      active: isPro,
+                      expiry: _heroExpiryLabel(context),
                     ),
-                    onTap: _refreshStatus,
-                  ),
-                  const SizedBox(height: 12),
-                  ProCenterSectionCard(
-                    icon: Icons.redeem_rounded,
-                    title: l10n.tr('兑换礼物卡', en: 'Redeem gift code'),
-                    subtitle: l10n.tr(
-                      '输入作者提供的兑换代码',
-                      en: 'Enter the gift code provided by the author',
+                    const SizedBox(height: 14),
+                    _statusCard(context),
+                    const SizedBox(height: 12),
+                    ProCenterSectionCard(
+                      icon: Icons.sync_rounded,
+                      title: l10n.tr(
+                        '同步发电状态',
+                        en: 'Refresh support status',
+                      ),
+                      subtitle: l10n.tr(
+                        '重新读取官方账号的 JM Plus 状态',
+                        en: 'Reload JM Plus status from the official account',
+                      ),
+                      trailing: _refreshing
+                          ? const SizedBox.square(
+                              dimension: 22,
+                              child:
+                                  CircularProgressIndicator(strokeWidth: 2.5),
+                            )
+                          : null,
+                      onTap: _refreshing ? null : _refreshStatus,
                     ),
-                    onTap: _redeemCode,
-                  ),
-                  const SizedBox(height: 12),
-                  const ProCenterServerCard(),
-                  const SizedBox(height: 12),
-                  _patCard(context),
-                  const SizedBox(height: 12),
-                  _guideCard(context),
-                ],
+                    const SizedBox(height: 18),
+                    _sectionHeading(
+                      context,
+                      l10n.tr('JM Plus 方案', en: 'JM Plus plans'),
+                      l10n.tr(
+                        '方案、价格与支付渠道均来自 JM 官方接口',
+                        en: 'Plans, prices and payment channels come from JM',
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    _plansCard(context),
+                    if ((_paymentInfo?.orders ?? const []).isNotEmpty) ...[
+                      const SizedBox(height: 18),
+                      _sectionHeading(
+                        context,
+                        l10n.tr('最近订单', en: 'Recent orders'),
+                        l10n.tr(
+                          '仅显示 JM 官方返回的账号订单',
+                          en: 'Orders returned by the official JM account',
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      _ordersCard(context),
+                    ],
+                    const SizedBox(height: 12),
+                    _officialPaymentNotice(context),
+                  ],
+                ),
               ),
             ),
           ),
@@ -106,323 +197,687 @@ class _ProScreenState extends State<ProScreen> {
     );
   }
 
+  String _accountLabel(BuildContext context) {
+    if (!proLoggedIn) {
+      return context.l10n.tr('未登录账号', en: 'Not signed in');
+    }
+    if (proUsername.trim().isNotEmpty) return proUsername;
+    return proAccountUid > 0 ? 'UID $proAccountUid' : 'JM';
+  }
+
+  String _heroExpiryLabel(BuildContext context) {
+    if (proStatusError != null && !isPro) {
+      return context.l10n.tr(
+        '官方状态同步失败',
+        en: 'Official status unavailable',
+      );
+    }
+    if (!proLoggedIn) {
+      return context.l10n.tr(
+        '登录后可查看有效期限',
+        en: 'Sign in to view validity',
+      );
+    }
+    if (isPro) {
+      return proCenterExpiryLabel(isProEx, text: proExpireText);
+    }
+    if (proExpireText.trim().isNotEmpty) {
+      return context.l10n.tr(
+        '已到期：${proExpireText.trim()}',
+        en: 'Expired: ${proExpireText.trim()}',
+      );
+    }
+    return context.l10n.tr(
+      '当前未开通 JM Plus',
+      en: 'JM Plus is not active',
+    );
+  }
+
   Widget _statusCard(BuildContext context) {
     final l10n = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    final hasError = proStatusError != null;
+    final statusLabel = hasError
+        ? l10n.tr('无法确认', en: 'Unavailable')
+        : !proLoggedIn
+            ? l10n.tr('未登录', en: 'Signed out')
+            : isPro
+                ? l10n.tr('JM Plus 生效中', en: 'JM Plus active')
+                : l10n.tr('未开通', en: 'Inactive');
+    final statusColor = hasError
+        ? scheme.error
+        : isPro
+            ? scheme.primary
+            : !proLoggedIn
+                ? scheme.tertiary
+                : scheme.onSurfaceVariant;
+
     return ProCenterSectionCard(
       icon: Icons.verified_user_outlined,
-      title: l10n.tr('会员状态', en: 'Membership status'),
+      title: l10n.tr('账号权益状态', en: 'Account benefits'),
+      trailing: _statusBadge(context, statusLabel, statusColor),
       child: Column(
         children: [
           ProCenterInfoRow(
             icon: Icons.person_outline_rounded,
-            label: l10n.tr('登录兑换', en: 'Account'),
-            value: proInfoAf.isPro
-                ? l10n.tr('发电中', en: 'Active')
-                : l10n.tr('未发电', en: 'Inactive'),
-            valueColor:
-                proInfoAf.isPro ? Theme.of(context).colorScheme.primary : null,
+            label: l10n.tr('当前账号', en: 'Account'),
+            value: proLoggedIn
+                ? proUsername.trim().isNotEmpty
+                    ? proUsername
+                    : 'UID $proAccountUid'
+                : l10n.tr('请先登录', en: 'Sign in first'),
           ),
           const Divider(height: 1),
           ProCenterInfoRow(
-            icon: Icons.vpn_key_outlined,
-            label: l10n.tr('PAT会员', en: 'PAT'),
-            value: proInfoPat.isPro
-                ? l10n.tr('发电中', en: 'Active')
-                : l10n.tr('未发电', en: 'Inactive'),
-            valueColor: proInfoPat.isPro
-                ? Theme.of(context).colorScheme.primary
-                : Theme.of(context).colorScheme.error,
+            icon: Icons.block_rounded,
+            label: l10n.tr('全站去广告', en: 'Ad-free access'),
+            value: statusLabel,
+            valueColor: statusColor,
           ),
+          if (proExpireText.trim().isNotEmpty) ...[
+            const Divider(height: 1),
+            ProCenterInfoRow(
+              icon: Icons.event_available_outlined,
+              label: l10n.tr('官方有效期', en: 'Official validity'),
+              value: proExpireText.trim(),
+            ),
+          ],
+          if (hasError) ...[
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                proStatusError!,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: scheme.error,
+                      height: 1.4,
+                    ),
+              ),
+            ),
+          ],
         ],
       ),
     );
   }
 
-  Widget _patCard(BuildContext context) {
-    final l10n = context.l10n;
-    final configured = proInfoPat.accessKey.isNotEmpty;
-    final status = _patStatus(context);
-    return ProCenterSectionCard(
-      icon: Icons.key_rounded,
-      title: l10n.tr('PAT 会员', en: 'PAT membership'),
-      subtitle: configured
-          ? l10n.tr('已记录授权密钥', en: 'Authorization key saved')
-          : l10n.tr(
-              '绑定 PAT 授权码以同步会员状态',
-              en: 'Bind a PAT key to sync membership status',
-            ),
-      trailing: configured ? _statusBadge(context, status) : null,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (configured) ...[
-            if (proInfoPat.patId.isNotEmpty)
-              ProCenterInfoRow(
-                icon: Icons.badge_outlined,
-                label: l10n.tr('PAT账号', en: 'PAT account'),
-                value: proInfoPat.patId,
-              ),
-            if (proInfoPat.bindUid.isNotEmpty)
-              ProCenterInfoRow(
-                icon: Icons.link_rounded,
-                label: l10n.tr('绑定账号', en: 'Bound account'),
-                value: proInfoPat.bindUid,
-              ),
-            if (proInfoPat.reBind > 0)
-              ProCenterInfoRow(
-                icon: Icons.schedule_rounded,
-                label: l10n.tr('可重绑时间', en: 'Rebind available'),
-                value: _formatTimestamp(proInfoPat.reBind),
-              ),
-            if (proInfoPat.requestDelete > 0)
-              ProCenterInfoRow(
-                icon: Icons.event_busy_outlined,
-                label: l10n.tr('解绑时间', en: 'Unbind time'),
-                value: _formatTimestamp(proInfoPat.requestDelete),
-              ),
-          ] else
-            Text(
-              l10n.tr(
-                'PAT 密钥仅保存在本机与账号同步配置中，不会显示完整密钥内容。',
-                en: 'The PAT key is stored locally and in your account sync settings. The full key is never displayed.',
-              ),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    height: 1.5,
-                  ),
-            ),
-          const SizedBox(height: 12),
-          FilledButton.tonalIcon(
-            onPressed: configured ? _managePat : _addPatAccount,
-            icon: Icon(configured ? Icons.manage_accounts : Icons.add_rounded),
-            label: Text(
-              configured
-                  ? l10n.tr('管理 PAT', en: 'Manage PAT')
-                  : l10n.tr('绑定 PAT 授权码', en: 'Bind PAT key'),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _guideCard(BuildContext context) {
-    final l10n = context.l10n;
-    return ProCenterSectionCard(
-      icon: Icons.info_outline_rounded,
-      title: l10n.tr('使用说明', en: 'How it works'),
-      child: Column(
-        children: [
-          _guideRow(
-            context,
-            Icons.login_rounded,
-            l10n.tr('先登录账号，再同步发电状态', en: 'Sign in before syncing status'),
-          ),
-          _guideRow(
-            context,
-            Icons.card_giftcard_rounded,
-            l10n.tr('兑换作者提供的礼物卡', en: 'Redeem the author’s gift code'),
-          ),
-          _guideRow(
-            context,
-            Icons.route_rounded,
-            l10n.tr('连接异常时可切换发电方式',
-                en: 'Switch routes if the connection fails'),
-          ),
-          _guideRow(
-            context,
-            Icons.favorite_outline_rounded,
-            l10n.tr('可从关于页支持项目维护',
-                en: 'Support maintenance from the About page'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _guideRow(BuildContext context, IconData icon, String text) {
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 18, color: scheme.primary),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              text,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                    height: 1.45,
-                  ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  ({String label, Color color}) _patStatus(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    if (proInfoPat.errorType > 0) {
-      return (
-        label: context.l10n.tr('状态异常', en: 'Error'),
-        color: scheme.error,
-      );
-    }
-    if (proInfoPat.bindUid.isEmpty) {
-      return (
-        label: context.l10n.tr('待绑定', en: 'Unbound'),
-        color: scheme.tertiary,
-      );
-    }
-    if (proInfoPat.bindUid != _username) {
-      return (
-        label: context.l10n.tr('已绑定其他账号', en: 'Other account'),
-        color: scheme.error,
-      );
-    }
-    if (!proInfoPat.isPro) {
-      return (
-        label: context.l10n.tr('未发电', en: 'Inactive'),
-        color: scheme.tertiary,
-      );
-    }
-    return (
-      label: context.l10n.tr('状态正常', en: 'Active'),
-      color: scheme.primary,
-    );
-  }
-
-  Widget _statusBadge(
-      BuildContext context, ({String label, Color color}) status) {
+  Widget _statusBadge(BuildContext context, String label, Color color) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
-        color: status.color.withValues(alpha: .1),
+        color: color.withValues(alpha: .11),
         borderRadius: BorderRadius.circular(99),
       ),
       child: Text(
-        status.label,
+        label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: status.color,
+              color: color,
               fontWeight: FontWeight.w700,
             ),
       ),
     );
   }
 
-  Future<void> _refreshStatus() async {
-    try {
-      await methods.reloadPro();
-      await reloadIsPro();
-      if (!mounted) return;
-      defaultToast(context, 'SUCCESS');
-    } catch (error, stackTrace) {
-      debugPrient('$error\n$stackTrace');
-      if (!mounted) return;
-      defaultToast(context, 'FAIL');
-    }
-  }
-
-  Future<void> _redeemCode() async {
-    final code = await displayTextInputDialog(
-      context,
-      title: context.l10n.tr('输入兑换代码', en: 'Enter gift code'),
-    );
-    if (code == null || code.trim().isEmpty) return;
-    try {
-      await methods.inputCdKey(code.trim());
-      await reloadIsPro();
-      if (!mounted) return;
-      defaultToast(context, 'SUCCESS');
-    } catch (error, stackTrace) {
-      debugPrient('$error\n$stackTrace');
-      if (!mounted) return;
-      defaultToast(context, 'FAIL');
-    }
-  }
-
-  Future<void> _managePat() async {
-    final choose = await chooseMapDialog<int>(
-      context,
-      title: context.l10n.tr('选择操作', en: 'Choose an action'),
-      values: {
-        context.l10n.tr('更新 PAT 状态', en: 'Refresh PAT status'): 2,
-        context.l10n.tr('绑定到当前账号', en: 'Bind to current account'): 3,
-        context.l10n.tr('更换 PAT 密钥', en: 'Replace PAT key'): 1,
-        context.l10n.tr('清除 PAT 信息', en: 'Clear PAT information'): 4,
-      },
-    );
-    switch (choose) {
-      case 1:
-        await _addPatAccount();
-      case 2:
-        await _reloadPatAccount();
-      case 3:
-        await _bindThisAccount();
-      case 4:
-        await _clearPatInfo();
-    }
-  }
-
-  Future<void> _addPatAccount() async {
-    final key = await displayTextInputDialog(
-      context,
-      title: context.l10n.tr('输入 PAT 授权码', en: 'Enter PAT key'),
-    );
-    if (key == null || key.trim().isEmpty || !mounted) return;
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => AccessKeyReplaceScreen(accessKey: key.trim()),
+  Widget _sectionHeading(
+    BuildContext context,
+    String title,
+    String subtitle,
+  ) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            subtitle,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
       ),
     );
-    await reloadIsPro();
-    if (mounted) setState(() {});
   }
 
-  Future<void> _reloadPatAccount() async {
-    defaultToast(context, context.l10n.tr('请稍候', en: 'Please wait'));
+  Widget _plansCard(BuildContext context) {
+    final l10n = context.l10n;
+    if (_paymentLoading && _paymentInfo == null) {
+      return ProCenterSectionCard(
+        icon: Icons.shopping_bag_outlined,
+        title: l10n.tr('正在读取官方方案', en: 'Loading official plans'),
+        child: const Center(
+          child: Padding(
+            padding: EdgeInsets.symmetric(vertical: 10),
+            child: CircularProgressIndicator(),
+          ),
+        ),
+      );
+    }
+    if (_paymentError != null && _paymentInfo == null) {
+      return ProCenterSectionCard(
+        icon: Icons.cloud_off_rounded,
+        title: l10n.tr('官方方案读取失败', en: 'Could not load plans'),
+        subtitle: _paymentError,
+        child: FilledButton.tonalIcon(
+          onPressed: _loadPaymentInfo,
+          icon: const Icon(Icons.refresh_rounded),
+          label: Text(l10n.tr('重试', en: 'Retry')),
+        ),
+      );
+    }
+    final plans = _paymentInfo?.plans ?? const <JmPlusPlan>[];
+    if (plans.isEmpty) {
+      return ProCenterSectionCard(
+        icon: Icons.info_outline_rounded,
+        title: l10n.tr('暂无可用方案', en: 'No plans available'),
+        subtitle: l10n.tr(
+          '请刷新后重试',
+          en: 'Refresh and try again',
+        ),
+      );
+    }
+    return Column(
+      children: [
+        for (var index = 0; index < plans.length; index++) ...[
+          _planCard(context, plans[index]),
+          if (index != plans.length - 1) const SizedBox(height: 10),
+        ],
+      ],
+    );
+  }
+
+  Widget _planCard(BuildContext context, JmPlusPlan plan) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final total = _formatMoney(plan.total);
+    final months = plan.months == 12
+        ? context.l10n.tr('12 个月', en: '12 months')
+        : context.l10n.tr(
+            '${plan.months} 个月',
+            en: '${plan.months} months',
+          );
+    return Material(
+      color: scheme.surfaceContainerLow,
+      borderRadius: BorderRadius.circular(18),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => _choosePaymentMethod(plan),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: scheme.primary.withValues(alpha: .11),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(
+                  Icons.workspace_premium_rounded,
+                  color: scheme.primary,
+                ),
+              ),
+              const SizedBox(width: 13),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            plan.name.isNotEmpty ? plan.name : months,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        if (plan.popular) ...[
+                          const SizedBox(width: 7),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: scheme.primary.withValues(alpha: .12),
+                              borderRadius: BorderRadius.circular(99),
+                            ),
+                            child: Text(
+                              context.l10n.tr('热门', en: 'Popular'),
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: scheme.primary,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      plan.features.isEmpty
+                          ? months
+                          : plan.features.join(' · '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    '¥$total',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      color: scheme.primary,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    size: 20,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _ordersCard(BuildContext context) {
+    final orders = _paymentInfo?.orders ?? const <JmPlusOrder>[];
+    final visible = orders.take(3).toList(growable: false);
+    return ProCenterSectionCard(
+      icon: Icons.receipt_long_outlined,
+      title: context.l10n.tr('官网订单记录', en: 'Official order history'),
+      child: Column(
+        children: [
+          for (var index = 0; index < visible.length; index++) ...[
+            ProCenterInfoRow(
+              icon: Icons.payments_outlined,
+              label: visible[index].methodName.isEmpty
+                  ? context.l10n.tr('订单', en: 'Order')
+                  : visible[index].methodName,
+              value: [
+                if (visible[index].name.isNotEmpty) visible[index].name,
+                if (visible[index].amount.isNotEmpty)
+                  '¥${visible[index].amount}',
+                if (visible[index].statusText.isNotEmpty)
+                  visible[index].statusText,
+              ].join(' · '),
+            ),
+            if (index != visible.length - 1) const Divider(height: 1),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _officialPaymentNotice(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow.withValues(alpha: .76),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            Icons.open_in_browser_rounded,
+            size: 19,
+            color: scheme.onSurfaceVariant,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              context.l10n.tr(
+                '支付会在 JM 官网完成，本应用不会读取或保存银行卡信息。返回应用后会自动重新同步状态。',
+                en: 'Payment is completed on the official JM website. This app does not read or store card details, and refreshes your status when you return.',
+              ),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                    height: 1.5,
+                  ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _refreshStatus() async {
+    if (_refreshing) return;
+    setState(() => _refreshing = true);
     try {
-      await methods.reloadPatAccount();
-      await reloadIsPro();
+      await reloadIsPro(rethrowError: true);
       if (!mounted) return;
-      defaultToast(context, 'SUCCESS');
-    } catch (error) {
+      defaultToast(
+        context,
+        context.l10n.tr('状态已同步', en: 'Status refreshed'),
+      );
+    } catch (error, stackTrace) {
+      debugPrient('$error\n$stackTrace');
       if (!mounted) return;
-      defaultToast(context, 'FAIL: $error');
+      defaultToast(
+        context,
+        context.l10n.tr(
+          '同步失败，请检查登录状态或网络',
+          en: 'Refresh failed; check your login or network',
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _refreshing = false);
     }
   }
 
-  Future<void> _bindThisAccount() async {
-    defaultToast(context, context.l10n.tr('请稍候', en: 'Please wait'));
-    try {
-      await methods.bindPatAccount(proInfoPat.accessKey, _username);
-      await methods.reloadPatAccount();
+  Future<void> _refreshPage() async {
+    await Future.wait<void>([
+      reloadIsPro(),
+      _loadPaymentInfo(),
+    ]);
+  }
+
+  Future<void> _choosePaymentMethod(JmPlusPlan plan) async {
+    final info = _paymentInfo;
+    if (info == null) return;
+    final selection = await showModalBottomSheet<_CheckoutSelection>(
+      context: context,
+      useSafeArea: true,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => _JmPlusCheckoutSheet(
+        plan: plan,
+        payMethods: info.payMethods,
+      ),
+    );
+    if (selection == null || !mounted) return;
+    await _purchase(selection);
+  }
+
+  Future<void> _purchase(_CheckoutSelection selection) async {
+    if (!proLoggedIn) {
+      await ensureJwtAccess(
+        context,
+        feature: context.l10n.tr('JM Plus 官网支付', en: 'JM Plus payment'),
+      );
       await reloadIsPro();
       if (!mounted) return;
-      defaultToast(context, 'SUCCESS');
-    } catch (error) {
+      if (!proLoggedIn) {
+        defaultToast(
+          context,
+          context.l10n.tr(
+            '登录完成后请再次点击方案',
+            en: 'Tap the plan again after signing in',
+          ),
+        );
+        return;
+      }
+    }
+
+    try {
+      final checkout = await methods.paymentCheckout(
+        selection.plan.key,
+        selection.method.pid,
+      );
+      final uid = checkout.uid > 0 ? checkout.uid : proAccountUid;
+      final url = resolveJmPlusCheckoutUrl(
+        checkout.checkoutTemplate,
+        key: selection.plan.key,
+        pid: selection.method.pid,
+        uid: uid,
+      );
+      final opened = await openUrl(url);
+      if (!opened) {
+        throw StateError('Unable to open the official payment page');
+      }
+      _awaitingPaymentReturn = true;
       if (!mounted) return;
-      defaultToast(context, 'FAIL: $error');
+      defaultToast(
+        context,
+        context.l10n.tr(
+          '请在 JM 官网完成支付，返回后会自动同步',
+          en: 'Complete payment on the official JM page; status refreshes when you return',
+        ),
+      );
+    } catch (error, stackTrace) {
+      debugPrient('$error\n$stackTrace');
+      if (!mounted) return;
+      defaultToast(
+        context,
+        context.l10n.tr(
+          '无法创建官网支付链接',
+          en: 'Could not create the official payment link',
+        ),
+      );
+    }
+  }
+}
+
+class _JmPlusCheckoutSheet extends StatefulWidget {
+  final JmPlusPlan plan;
+  final List<JmPlusPayMethod> payMethods;
+
+  const _JmPlusCheckoutSheet({
+    required this.plan,
+    required this.payMethods,
+  });
+
+  @override
+  State<_JmPlusCheckoutSheet> createState() => _JmPlusCheckoutSheetState();
+}
+
+class _JmPlusCheckoutSheetState extends State<_JmPlusCheckoutSheet> {
+  int _selectedPid = 0;
+
+  List<JmPlusPayMethod> get _availableMethods => widget.payMethods
+      .where((method) => method.supports(widget.plan.total))
+      .toList(growable: false);
+
+  @override
+  void initState() {
+    super.initState();
+    final available = _availableMethods;
+    if (available.isNotEmpty) {
+      _selectedPid = available.first.pid;
     }
   }
 
-  Future<void> _clearPatInfo() async {
-    await methods.clearPat();
-    await reloadIsPro();
-    if (!mounted) return;
-    defaultToast(context, context.l10n.tr('已清除', en: 'Cleared'));
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final methods = _availableMethods;
+    final selected = methods.where((method) => method.pid == _selectedPid);
+    return Material(
+      color: scheme.surface,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          18,
+          12,
+          18,
+          18 + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 38,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: scheme.outlineVariant,
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                widget.plan.name.isNotEmpty
+                    ? widget.plan.name
+                    : context.l10n.tr('JM Plus 方案', en: 'JM Plus plan'),
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                '¥${_formatMoney(widget.plan.total)}',
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  color: scheme.primary,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              if (widget.plan.features.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                for (final feature in widget.plan.features)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.check_circle_rounded,
+                          size: 18,
+                          color: scheme.primary,
+                        ),
+                        const SizedBox(width: 9),
+                        Expanded(
+                          child: Text(
+                            feature,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              height: 1.45,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+              const SizedBox(height: 18),
+              Text(
+                context.l10n.tr('支付方式', en: 'Payment method'),
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 8),
+              if (methods.isEmpty)
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: scheme.errorContainer.withValues(alpha: .5),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Text(
+                    context.l10n.tr(
+                      '当前金额没有可用的官方支付方式',
+                      en: 'No official payment method supports this amount',
+                    ),
+                    style: TextStyle(color: scheme.onErrorContainer),
+                  ),
+                )
+              else
+                for (final method in methods)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Material(
+                      color: method.pid == _selectedPid
+                          ? scheme.primaryContainer.withValues(alpha: .72)
+                          : scheme.surfaceContainerLow,
+                      borderRadius: BorderRadius.circular(14),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: () {
+                          setState(() => _selectedPid = method.pid);
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 13,
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                method.pid == _selectedPid
+                                    ? Icons.radio_button_checked_rounded
+                                    : Icons.radio_button_off_rounded,
+                                color: scheme.primary,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  method.name.isNotEmpty
+                                      ? method.name
+                                      : method.type,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              const SizedBox(height: 8),
+              FilledButton.icon(
+                onPressed: methods.isEmpty || selected.isEmpty
+                    ? null
+                    : () {
+                        Navigator.of(context).pop<_CheckoutSelection>((
+                          plan: widget.plan,
+                          method: selected.first,
+                        ));
+                      },
+                icon: const Icon(Icons.open_in_browser_rounded),
+                label: Text(
+                  context.l10n.tr(
+                    '前往 JM 官网支付',
+                    en: 'Continue on the official JM site',
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
+}
 
-  String _formatTimestamp(int seconds) {
-    final date = DateTime.fromMillisecondsSinceEpoch(
-      seconds * 1000,
-      isUtc: true,
-    ).toLocal();
-    String two(int value) => value.toString().padLeft(2, '0');
-    return '${date.year}-${two(date.month)}-${two(date.day)} '
-        '${two(date.hour)}:${two(date.minute)}';
-  }
+String _formatMoney(double value) {
+  if (value == value.roundToDouble()) return value.toInt().toString();
+  return value.toStringAsFixed(2).replaceFirst(RegExp(r'0+$'), '');
+}
+
+String _friendlyPaymentError(Object error) {
+  final message = '$error'.replaceAll(RegExp(r'\s+'), ' ').trim();
+  if (message.length <= 180) return message;
+  return '${message.substring(0, 180)}…';
 }

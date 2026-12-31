@@ -73,6 +73,11 @@ class Methods {
     "week_filter",
     "daily",
     "daily_status",
+    "is_pro",
+    "pro_info_all",
+    "reload_pro",
+    "payment_info",
+    "payment_checkout",
   };
   static const Set<String> _hostRotationMethods = {
     "pre_login",
@@ -1941,6 +1946,25 @@ class Methods {
     return _invoke("reload_pro", "");
   }
 
+  Future<JmPlusPaymentInfo> paymentInfo() async {
+    return _decodeEntityResponse(
+      await _invoke("payment_info", ""),
+      "payment_info",
+      JmPlusPaymentInfo.fromJson,
+    );
+  }
+
+  Future<JmPlusCheckout> paymentCheckout(String key, int pid) async {
+    return _decodeEntityResponse(
+      await _invoke("payment_checkout", {
+        "key": key,
+        "pid": pid,
+      }),
+      "payment_checkout",
+      JmPlusCheckout.fromJson,
+    );
+  }
+
   Future inputCdKey(String cdKey) {
     return _invoke("input_cd_key", cdKey);
   }
@@ -2259,26 +2283,18 @@ class Methods {
   }
 
   Future<String> getProServerName() async {
-    try {
-      final name = await _invoke("get_pro_server_name", "");
-      if (name == "HK" || name == "US") {
-        return name;
-      }
-    } catch (e, s) {
-      debugPrient(
-          "get_pro_server_name fallback HK: ${e.runtimeType}/${s.runtimeType}");
+    final name = await _invoke("get_pro_server_name", "");
+    if (name == "HK" || name == "US") {
+      return name;
     }
-    return "HK";
+    throw StateError("Pro server name is not configured");
   }
 
   Future setProServerName(String serverName) async {
-    try {
-      return await _invoke("set_pro_server_name", serverName);
-    } catch (e, s) {
-      debugPrient(
-          "set_pro_server_name ignored: ${e.runtimeType}/${s.runtimeType}");
-      return "";
+    if (serverName != "HK" && serverName != "US") {
+      throw ArgumentError.value(serverName, "serverName", "Unsupported route");
     }
+    return await _invoke("set_pro_server_name", serverName);
   }
 
   Future<bool> verifyAuthentication() async {
